@@ -664,7 +664,7 @@ input[type="password"]::-ms-clear {
 }
 
 .novedad-destacada-wrap { min-height: 280px; overflow: hidden; }
-.articulo-portada-wrap { max-height: 400px; overflow: hidden; }
+.articulo-portada-wrap { max-height: auto; overflow: hidden; }
 
 .icono-vacio-mate {
     width: 60px;
