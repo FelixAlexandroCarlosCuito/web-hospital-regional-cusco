@@ -109,6 +109,10 @@ Route::middleware(['auth', CheckUsuarioActivo::class])->group(function () {
             Route::patch('/personal/{user}/estado', [AdminPersonalController::class, 'toggleEstado'])
                 ->whereNumber('user')
                 ->name('personal.toggle');
+            Route::get('/personal/reniec/{dni}', [AdminPersonalController::class, 'consultarReniec'])
+                ->where('dni', '[0-9]{8}')
+                ->middleware('throttle:30,1')
+                ->name('personal.reniec');
 
             Route::get('/novedades', [AdminNovedadController::class, 'index'])->name('novedades.index');
             Route::post('/novedades', [AdminNovedadController::class, 'store'])->name('novedades.store');

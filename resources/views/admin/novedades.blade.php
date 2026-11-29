@@ -1,6 +1,9 @@
 @extends('layouts.main')
 
 @section('titulo', 'Gestión de Novedades')
+@section('css')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+@endsection
 @section('clase_main', 'p-0')
 
 @section('contenido')
@@ -324,12 +327,14 @@
 
                             <div class="col-12">
                                 <label for="crear_contenido" class="form-label small fw-bold text-hrc-primario">Contenido completo</label>
-                                <textarea id="crear_contenido"
-                                          name="contenido"
-                                          class="form-control input-mate"
-                                          rows="6"
-                                          required
-                                          placeholder="Detalle completo de la noticia, fechas, requisitos o lugar de atención">{{ old('contenido') }}</textarea>
+                                <div class="editor-novedad-wrap">
+                                    <div id="editor-crear-contenido" class="editor-novedad-quill"></div>
+                                </div>
+                                {{-- Textarea oculto sin required nativo para sincronizar el HTML semántico en submit --}}
+                                <textarea id="crear_contenido" name="contenido" class="d-none">{{ old('contenido') }}</textarea>
+                                <div id="error-crear-contenido" class="texto-xs text-danger mt-1 d-none">
+                                    Ingrese el contenido completo de la novedad.
+                                </div>
                             </div>
 
                             <div class="col-md-8">
@@ -405,7 +410,13 @@
 
                             <div class="col-12">
                                 <label for="editar_contenido" class="form-label small fw-bold text-hrc-primario">Contenido completo</label>
-                                <textarea id="editar_contenido" name="contenido" class="form-control input-mate" rows="6" required></textarea>
+                                <div class="editor-novedad-wrap">
+                                    <div id="editor-editar-contenido" class="editor-novedad-quill"></div>
+                                </div>
+                                <textarea id="editar_contenido" name="contenido" class="d-none"></textarea>
+                                <div id="error-editar-contenido" class="texto-xs text-danger mt-1 d-none">
+                                    Ingrese el contenido completo de la novedad.
+                                </div>
                             </div>
 
                             <div class="col-12" id="bloque-imagen-actual" style="display: none;">
@@ -491,5 +502,6 @@
 @endsection
 
 @section('js')
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="{{ asset('js/admin/novedades.js') }}"></script>
 @endsection

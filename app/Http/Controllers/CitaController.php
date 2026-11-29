@@ -75,6 +75,10 @@ class CitaController extends Controller
         ));
     }
 
+    /**
+     * Retorna todos los bloques horarios de la jornada indicando disponibilidad
+     * y motivo de bloqueo (pasado, cruce del paciente o sin cupos) para mostrarlos en grilla.
+     */
     public function horariosDisponibles(Request $request)
     {
         $datos = $request->validate([
@@ -113,23 +117,49 @@ class CitaController extends Controller
             ->map(fn ($hora) => substr((string) $hora, 0, 5))
             ->countBy();
 
+        $usuarioId = Auth::id();
+        $horasPaciente = $usuarioId
+            ? Cita::where('user_id', $usuarioId)
+                ->enFecha($fechaIso)
+                ->noCanceladas()
+                ->pluck('hora')
+                ->map(fn ($hora) => substr((string) $hora, 0, 5))
+                ->flip()
+            : collect();
+
         $esHoy = $fecha->isToday();
         $horaActual = now()->format('H:i');
 
-        $horariosDisponibles = [];
+        $horarios = [];
+        $hayDisponibles = false;
+
         foreach (self::BLOQUES_HORARIOS as $bloque) {
+            $disponible = true;
+            $motivo = null;
+
             if ($esHoy && $bloque <= $horaActual) {
-                continue;
+                $disponible = false;
+                $motivo = 'pasado';
+            } elseif ($horasPaciente->has($bloque)) {
+                $disponible = false;
+                $motivo = 'cruce_paciente';
+            } elseif ($ocupacionPorHora->get($bloque, 0) >= $totalMedicos) {
+                $disponible = false;
+                $motivo = 'ocupado';
+            } else {
+                $hayDisponibles = true;
             }
 
-            if ($ocupacionPorHora->get($bloque, 0) < $totalMedicos) {
-                $horariosDisponibles[] = $bloque;
-            }
+            $horarios[] = [
+                'hora' => $bloque,
+                'disponible' => $disponible,
+                'motivo' => $motivo,
+            ];
         }
 
         return response()->json([
-            'horarios' => $horariosDisponibles,
-            'mensaje' => empty($horariosDisponibles)
+            'horarios' => $horarios,
+            'mensaje' => !$hayDisponibles
                 ? 'No quedan cupos disponibles para la fecha seleccionada. Pruebe con otro día hábil.'
                 : null,
         ]);

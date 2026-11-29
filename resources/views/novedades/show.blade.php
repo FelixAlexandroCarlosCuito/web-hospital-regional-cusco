@@ -43,9 +43,9 @@
                         <p class="mb-0 text-hrc-primario">{{ $novedad->resumen }}</p>
                     </div>
 
-                    {{-- Se escapa el texto plano antes de convertir saltos de línea para prevenir inyección XSS --}}
+                    {{-- Renderiza HTML editorial previamente filtrado por lista blanca contra XSS --}}
                     <div class="articulo-cuerpo-mate">
-                        {!! nl2br(e($novedad->contenido)) !!}
+                        {!! \App\Support\SanitizadorHtml::renderizar($novedad->contenido) !!}
                     </div>
                 </div>
             </article>

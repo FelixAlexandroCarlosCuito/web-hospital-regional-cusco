@@ -1,12 +1,30 @@
 /**
  * Gestiona los modales de alta, edición y baja lógica del personal médico y de admisión,
- * además del filtrado local independiente en cada tabla del módulo.
+ * la consulta al padrón simulado de RENIEC para DNI y el filtrado local de las tablas.
  */
 document.addEventListener('DOMContentLoaded', function () {
+    const formCrear = document.getElementById('formCrearPersonal');
     const selectRolCrear = document.getElementById('crear_rol');
     const bloqueMedicoCrear = document.getElementById('campos-medico-crear');
     const inputEspCrear = document.getElementById('crear_especialidad_id');
     const inputConsCrear = document.getElementById('crear_consultorio');
+
+    const selectTipoDocCrear = document.getElementById('crear_tipo_documento');
+    const inputNumDocCrear = document.getElementById('crear_numero_documento');
+    const btnConsultarReniec = document.getElementById('btn-consultar-reniec');
+    const estadoReniecCrear = document.getElementById('estado-reniec-crear');
+    const inputNombresCrear = document.getElementById('crear_nombres');
+    const inputPaternoCrear = document.getElementById('crear_apellido_paterno');
+    const inputMaternoCrear = document.getElementById('crear_apellido_materno');
+    const inputFechaNacCrear = document.getElementById('crear_fecha_nacimiento');
+    const inputDireccionCrear = document.getElementById('crear_direccion');
+
+    const camposIdentidadCrear = [
+        inputNombresCrear,
+        inputPaternoCrear,
+        inputMaternoCrear,
+        inputFechaNacCrear,
+    ].filter(Boolean);
 
     /**
      * Sincroniza la visibilidad y obligatoriedad de los campos clínicos según el rol seleccionado.
@@ -22,6 +40,133 @@ document.addEventListener('DOMContentLoaded', function () {
     if (selectRolCrear) {
         selectRolCrear.addEventListener('change', actualizarCamposMedicoCrear);
         actualizarCamposMedicoCrear();
+    }
+
+    function mostrarEstadoReniec(mensaje, tipo) {
+        if (!estadoReniecCrear) return;
+        estadoReniecCrear.textContent = mensaje;
+        estadoReniecCrear.classList.remove('text-muted', 'text-success', 'text-danger');
+        if (tipo === 'ok') {
+            estadoReniecCrear.classList.add('text-success');
+        } else if (tipo === 'error') {
+            estadoReniecCrear.classList.add('text-danger');
+        } else {
+            estadoReniecCrear.classList.add('text-muted');
+        }
+    }
+
+    function limpiarIdentidadCrear() {
+        camposIdentidadCrear.forEach(function (campo) {
+            campo.value = '';
+        });
+    }
+
+    /**
+     * Alterna entre validación automática por RENIEC (DNI) e ingreso manual (CE).
+     */
+    function actualizarModoDocumentoCrear(limpiarCampos) {
+        if (!selectTipoDocCrear || !inputNumDocCrear) return;
+        const esDni = selectTipoDocCrear.value === 'DNI';
+
+        if (btnConsultarReniec) {
+            btnConsultarReniec.classList.toggle('d-none', !esDni);
+        }
+
+        inputNumDocCrear.maxLength = esDni ? 8 : 20;
+        inputNumDocCrear.setAttribute('inputmode', esDni ? 'numeric' : 'text');
+
+        camposIdentidadCrear.forEach(function (campo) {
+            campo.readOnly = esDni;
+            campo.classList.toggle('bg-light', esDni);
+        });
+
+        if (limpiarCampos) {
+            limpiarIdentidadCrear();
+        }
+
+        if (esDni) {
+            mostrarEstadoReniec('Ingrese 8 dígitos y consulte el padrón RENIEC.', 'neutral');
+        } else {
+            mostrarEstadoReniec('Ingrese manualmente los datos de identidad para Carnet de Extranjería.', 'neutral');
+        }
+    }
+
+    /**
+     * Consulta los datos civiles en el endpoint protegido de RENIEC para el DNI ingresado.
+     */
+    async function consultarDniReniec() {
+        if (!formCrear || !inputNumDocCrear || !btnConsultarReniec) return;
+        const dni = inputNumDocCrear.value.trim();
+
+        if (!/^\d{8}$/.test(dni)) {
+            limpiarIdentidadCrear();
+            mostrarEstadoReniec('El DNI debe tener exactamente 8 dígitos numéricos.', 'error');
+            inputNumDocCrear.focus();
+            return;
+        }
+
+        const plantillaUrl = formCrear.dataset.reniecUrl || '';
+        const url = plantillaUrl.replace('__DNI__', encodeURIComponent(dni));
+
+        btnConsultarReniec.disabled = true;
+        mostrarEstadoReniec('Consultando padrón RENIEC...', 'neutral');
+
+        try {
+            const respuesta = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            const data = await respuesta.json().catch(() => ({}));
+
+            if (!respuesta.ok) {
+                limpiarIdentidadCrear();
+                mostrarEstadoReniec(data.message || 'No se pudo validar el DNI ingresado.', 'error');
+                return;
+            }
+
+            if (inputNombresCrear) inputNombresCrear.value = data.nombres || '';
+            if (inputPaternoCrear) inputPaternoCrear.value = data.apellido_paterno || '';
+            if (inputMaternoCrear) inputMaternoCrear.value = data.apellido_materno || '';
+            if (inputFechaNacCrear) inputFechaNacCrear.value = data.fecha_nacimiento || '';
+            if (inputDireccionCrear && data.direccion) inputDireccionCrear.value = data.direccion;
+
+            mostrarEstadoReniec('Identidad verificada con RENIEC.', 'ok');
+        } catch (error) {
+            limpiarIdentidadCrear();
+            mostrarEstadoReniec('Error de conexión al consultar RENIEC.', 'error');
+        } finally {
+            btnConsultarReniec.disabled = false;
+        }
+    }
+
+    if (selectTipoDocCrear && inputNumDocCrear) {
+        selectTipoDocCrear.addEventListener('change', function () {
+            actualizarModoDocumentoCrear(true);
+        });
+
+        // Limpia datos autocompletados si se altera el DNI después de una consulta previa
+        inputNumDocCrear.addEventListener('input', function () {
+            if (selectTipoDocCrear.value !== 'DNI') return;
+            this.value = this.value.replace(/\D/g, '').slice(0, 8);
+            limpiarIdentidadCrear();
+            mostrarEstadoReniec('Presione Consultar para validar el DNI en RENIEC.', 'neutral');
+        });
+
+        inputNumDocCrear.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && selectTipoDocCrear.value === 'DNI') {
+                event.preventDefault();
+                consultarDniReniec();
+            }
+        });
+
+        if (btnConsultarReniec) {
+            btnConsultarReniec.addEventListener('click', consultarDniReniec);
+        }
+
+        actualizarModoDocumentoCrear(false);
     }
 
     const formEditar = document.getElementById('formEditarPersonal');
@@ -127,18 +272,34 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Evita envíos duplicados al registrar o actualizar cuentas de personal
-    ['formCrearPersonal', 'formEditarPersonal'].forEach(function (idForm) {
-        const form = document.getElementById(idForm);
-        if (!form) return;
-        form.addEventListener('submit', function () {
+    // Evita envíos sin consulta RENIEC previa para DNI y bloquea doble envío
+    if (formCrear) {
+        formCrear.addEventListener('submit', function (event) {
+            const esDni = selectTipoDocCrear && selectTipoDocCrear.value === 'DNI';
+            if (esDni && inputNombresCrear && !inputNombresCrear.value.trim()) {
+                event.preventDefault();
+                mostrarEstadoReniec('Debe consultar y validar el DNI en RENIEC antes de guardar.', 'error');
+                if (btnConsultarReniec) btnConsultarReniec.focus();
+                return;
+            }
+
             const boton = this.querySelector('button[type="submit"]');
             if (boton) {
                 boton.disabled = true;
                 boton.textContent = 'Guardando...';
             }
         });
-    });
+    }
+
+    if (formEditar) {
+        formEditar.addEventListener('submit', function () {
+            const boton = this.querySelector('button[type="submit"]');
+            if (boton) {
+                boton.disabled = true;
+                boton.textContent = 'Guardando...';
+            }
+        });
+    }
 
     /**
      * Normaliza cadenas a minúsculas sin diacríticos para búsquedas tolerantes.

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Novedad;
 use App\Http\Controllers\PaginasController;
+use App\Support\SanitizadorHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Gestiona la publicación, edición, visibilidad y eliminación de novedades institucionales.
@@ -36,7 +38,7 @@ class NovedadController extends Controller
             'titulo' => ['required', 'string', 'max:180'],
             'categoria' => ['required', Rule::in(Novedad::CATEGORIAS)],
             'resumen' => ['required', 'string', 'max:300'],
-            'contenido' => ['required', 'string', 'max:20000'],
+            'contenido' => ['required', 'string', 'max:40000'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'titulo.required' => 'El título es obligatorio.',
@@ -48,6 +50,13 @@ class NovedadController extends Controller
             'imagen.mimes' => 'Solo se permiten imágenes en formato JPG, PNG o WEBP.',
             'imagen.max' => 'La imagen no debe superar los 2 MB.',
         ]);
+
+        $contenidoLimpio = SanitizadorHtml::limpiar($datos['contenido']);
+        if (SanitizadorHtml::estaVacio($contenidoLimpio)) {
+            throw ValidationException::withMessages([
+                'contenido' => 'El contenido de la novedad es obligatorio.',
+            ]);
+        }
 
         $rutaImagen = null;
         if ($request->hasFile('imagen')) {
@@ -62,7 +71,7 @@ class NovedadController extends Controller
             'slug' => Novedad::generarSlugUnico($datos['titulo']),
             'categoria' => $datos['categoria'],
             'resumen' => trim($datos['resumen']),
-            'contenido' => trim($datos['contenido']),
+            'contenido' => $contenidoLimpio,
             'imagen' => $rutaImagen,
             'publicado' => $publicado,
             'fecha_publicacion' => $publicado ? now() : null,
@@ -80,7 +89,7 @@ class NovedadController extends Controller
             'titulo' => ['required', 'string', 'max:180'],
             'categoria' => ['required', Rule::in(Novedad::CATEGORIAS)],
             'resumen' => ['required', 'string', 'max:300'],
-            'contenido' => ['required', 'string', 'max:20000'],
+            'contenido' => ['required', 'string', 'max:40000'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'titulo.required' => 'El título es obligatorio.',
@@ -92,6 +101,13 @@ class NovedadController extends Controller
             'imagen.mimes' => 'Solo se permiten imágenes en formato JPG, PNG o WEBP.',
             'imagen.max' => 'La imagen no debe superar los 2 MB.',
         ]);
+
+        $contenidoLimpio = SanitizadorHtml::limpiar($datos['contenido']);
+        if (SanitizadorHtml::estaVacio($contenidoLimpio)) {
+            throw ValidationException::withMessages([
+                'contenido' => 'El contenido de la novedad es obligatorio.',
+            ]);
+        }
 
         $rutaImagen = $novedad->imagen;
 
@@ -121,7 +137,7 @@ class NovedadController extends Controller
             'slug' => $slug,
             'categoria' => $datos['categoria'],
             'resumen' => trim($datos['resumen']),
-            'contenido' => trim($datos['contenido']),
+            'contenido' => $contenidoLimpio,
             'imagen' => $rutaImagen,
             'publicado' => $publicado,
             'fecha_publicacion' => $fechaPublicacion,

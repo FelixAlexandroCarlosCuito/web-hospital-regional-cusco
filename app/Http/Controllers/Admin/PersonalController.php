@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PaginasController;
 use App\Models\Especialidad;
 use App\Models\Medico;
 use App\Models\User;
-use App\Http\Controllers\PaginasController;
+use App\Models\ReniecSimulacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Gestiona el ciclo de vida de cuentas de médicos y personal de admisión
@@ -54,23 +57,67 @@ class PersonalController extends Controller
         return view('admin.personal', compact('medicos', 'personalAdmision', 'especialidades'));
     }
 
+    /**
+     * Consulta un DNI en el padrón simulado de RENIEC para autocompletar
+     * el registro de personal verificando previamente que no exista en users.
+     */
+    public function consultarReniec(string $dni)
+    {
+        if (User::where('numero_documento', $dni)->exists()) {
+            return response()->json([
+                'message' => 'Ya existe una cuenta registrada con este DNI.',
+            ], 409);
+        }
+
+        $registro = ReniecSimulacion::select([
+            'dni', 'nombres', 'apellido_paterno', 'apellido_materno',
+            'fecha_nacimiento', 'direccion',
+        ])->where('dni', $dni)->first();
+
+        if (!$registro) {
+            return response()->json([
+                'message' => 'No se encontró el DNI en el padrón RENIEC.',
+            ], 404);
+        }
+
+        return response()->json([
+            'dni' => $registro->dni,
+            'nombres' => $registro->nombres,
+            'apellido_paterno' => $registro->apellido_paterno,
+            'apellido_materno' => $registro->apellido_materno,
+            'fecha_nacimiento' => Carbon::parse($registro->fecha_nacimiento)->format('Y-m-d'),
+            'direccion' => $registro->direccion,
+        ]);
+    }
+
     public function store(Request $request)
     {
-        $datos = $request->validate([
+        $esDni = $request->input('tipo_documento') === 'DNI';
+
+        $reglas = [
             'rol' => 'required|in:medico,admision',
             'tipo_documento' => 'required|in:DNI,CE',
-            'numero_documento' => 'required|string|max:20|unique:users,numero_documento',
-            'nombres' => 'required|string|max:100',
-            'apellido_paterno' => 'required|string|max:100',
-            'apellido_materno' => 'required|string|max:100',
-            'fecha_nacimiento' => 'required|date|before:today',
+            'numero_documento' => $esDni
+                ? 'required|digits:8|unique:users,numero_documento'
+                : 'required|string|max:20|unique:users,numero_documento',
             'direccion' => 'required|string|max:255',
             'telefono' => 'nullable|string|max:15',
             'correo' => 'nullable|email|max:255|unique:users,correo',
             'password' => 'nullable|string|min:6',
             'especialidad_id' => 'required_if:rol,medico|nullable|exists:especialidades,id',
             'consultorio' => 'required_if:rol,medico|nullable|string|max:100',
-        ], [
+        ];
+
+        // Para Carnet de Extranjería se exige captura manual; para DNI los datos se obtienen del padrón
+        if (!$esDni) {
+            $reglas['nombres'] = 'required|string|max:100';
+            $reglas['apellido_paterno'] = 'required|string|max:100';
+            $reglas['apellido_materno'] = 'required|string|max:100';
+            $reglas['fecha_nacimiento'] = 'required|date|before:today';
+        }
+
+        $datos = $request->validate($reglas, [
+            'numero_documento.digits' => 'El DNI debe contener exactamente 8 dígitos numéricos.',
             'numero_documento.unique' => 'Ya existe una cuenta registrada con ese número de documento.',
             'correo.unique' => 'El correo ingresado ya pertenece a otro usuario.',
             'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
@@ -79,17 +126,42 @@ class PersonalController extends Controller
             'consultorio.required_if' => 'Debe indicar el consultorio asignado al médico.',
         ]);
 
-        // Si no se especifica clave inicial, se asigna el documento de identidad por política interna
-        $claveInicial = !empty($datos['password']) ? $datos['password'] : trim($datos['numero_documento']);
+        if ($esDni) {
+            // Reconsulta el padrón en servidor para impedir alteraciones de identidad desde el cliente
+            $padron = ReniecSimulacion::where('dni', trim($datos['numero_documento']))->first();
 
-        DB::transaction(function () use ($datos, $claveInicial) {
-            $usuario = new User([
-                'tipo_documento' => $datos['tipo_documento'],
-                'numero_documento' => trim($datos['numero_documento']),
+            if (!$padron) {
+                throw ValidationException::withMessages([
+                    'numero_documento' => 'El DNI ingresado no figura en el padrón RENIEC.',
+                ]);
+            }
+
+            $identidad = [
+                'nombres' => trim($padron->nombres),
+                'apellido_paterno' => trim($padron->apellido_paterno),
+                'apellido_materno' => trim($padron->apellido_materno),
+                'fecha_nacimiento' => Carbon::parse($padron->fecha_nacimiento)->format('Y-m-d'),
+            ];
+        } else {
+            $identidad = [
                 'nombres' => trim($datos['nombres']),
                 'apellido_paterno' => trim($datos['apellido_paterno']),
                 'apellido_materno' => trim($datos['apellido_materno']),
                 'fecha_nacimiento' => $datos['fecha_nacimiento'],
+            ];
+        }
+
+        // Si no se especifica clave inicial, se asigna el documento de identidad por política interna
+        $claveInicial = !empty($datos['password']) ? $datos['password'] : trim($datos['numero_documento']);
+
+        DB::transaction(function () use ($datos, $identidad, $claveInicial) {
+            $usuario = new User([
+                'tipo_documento' => $datos['tipo_documento'],
+                'numero_documento' => trim($datos['numero_documento']),
+                'nombres' => $identidad['nombres'],
+                'apellido_paterno' => $identidad['apellido_paterno'],
+                'apellido_materno' => $identidad['apellido_materno'],
+                'fecha_nacimiento' => $identidad['fecha_nacimiento'],
                 'direccion' => trim($datos['direccion']),
                 'telefono' => isset($datos['telefono']) ? trim($datos['telefono']) : null,
                 'correo' => isset($datos['correo']) ? trim($datos['correo']) : null,
@@ -114,26 +186,25 @@ class PersonalController extends Controller
 
         $etiquetaRol = $datos['rol'] === 'medico' ? 'Médico' : 'Personal de Admisión';
         $avisoClave = empty($datos['password']) ? ' Clave inicial asignada: número de documento.' : '';
-        
+
         PaginasController::limpiarCachePublico();
         return redirect()
             ->route('admin.personal.index')
             ->with('success', "{$etiquetaRol} registrado correctamente.{$avisoClave}");
     }
 
+    /**
+     * Actualiza únicamente datos operativos, de contacto y credenciales del personal.
+     * Los atributos de identidad civil permanecen inmutables tras el registro.
+     */
     public function update(Request $request, User $user)
     {
         if (!in_array($user->rol, ['medico', 'admision'], true)) {
             abort(404);
         }
 
+        // Excluye documento, nombres y fecha de nacimiento porque son inmutables por origen RENIEC
         $reglas = [
-            'tipo_documento' => 'required|in:DNI,CE',
-            'numero_documento' => ['required', 'string', 'max:20', Rule::unique('users', 'numero_documento')->ignore($user->id)],
-            'nombres' => 'required|string|max:100',
-            'apellido_paterno' => 'required|string|max:100',
-            'apellido_materno' => 'required|string|max:100',
-            'fecha_nacimiento' => 'required|date|before:today',
             'direccion' => 'required|string|max:255',
             'telefono' => 'nullable|string|max:15',
             'correo' => ['nullable', 'email', 'max:255', Rule::unique('users', 'correo')->ignore($user->id)],
@@ -146,9 +217,7 @@ class PersonalController extends Controller
         }
 
         $datos = $request->validate($reglas, [
-            'numero_documento.unique' => 'Ya existe otra cuenta con ese número de documento.',
             'correo.unique' => 'El correo ingresado ya pertenece a otro usuario.',
-            'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
             'password.min' => 'La nueva contraseña debe tener al menos 6 caracteres.',
             'especialidad_id.required' => 'La especialidad es obligatoria para el personal médico.',
             'consultorio.required' => 'El consultorio es obligatorio para el personal médico.',
@@ -156,12 +225,6 @@ class PersonalController extends Controller
 
         DB::transaction(function () use ($user, $datos) {
             $camposUsuario = [
-                'tipo_documento' => $datos['tipo_documento'],
-                'numero_documento' => trim($datos['numero_documento']),
-                'nombres' => trim($datos['nombres']),
-                'apellido_paterno' => trim($datos['apellido_paterno']),
-                'apellido_materno' => trim($datos['apellido_materno']),
-                'fecha_nacimiento' => $datos['fecha_nacimiento'],
                 'direccion' => trim($datos['direccion']),
                 'telefono' => isset($datos['telefono']) ? trim($datos['telefono']) : null,
                 'correo' => isset($datos['correo']) ? trim($datos['correo']) : null,
@@ -174,6 +237,7 @@ class PersonalController extends Controller
             $user->update($camposUsuario);
 
             if ($user->rol === 'medico') {
+                // Reutiliza los nombres persistidos en users para mantener sincronía sin aceptar cambios externos
                 Medico::updateOrCreate(
                     ['user_id' => $user->id],
                     [

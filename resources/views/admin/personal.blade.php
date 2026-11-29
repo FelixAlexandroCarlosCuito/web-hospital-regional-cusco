@@ -452,7 +452,10 @@
     <div class="modal fade" id="modalCrearPersonal" tabindex="-1" aria-labelledby="modalCrearPersonalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow modal-mate">
-                <form id="formCrearPersonal" action="{{ route('admin.personal.store') }}" method="POST">
+                <form id="formCrearPersonal"
+                      action="{{ route('admin.personal.store') }}"
+                      method="POST"
+                      data-reniec-url="{{ route('admin.personal.reniec', ['dni' => '__DNI__']) }}">
                     @csrf
                     <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
                         <h5 class="modal-title fw-bold text-hrc-primario" id="modalCrearPersonalLabel">
@@ -462,7 +465,7 @@
                     </div>
                     <div class="modal-body px-4 py-3">
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label for="crear_rol" class="form-label small fw-bold text-hrc-primario">Rol</label>
                                 <select id="crear_rol" name="rol" class="form-select input-mate" required>
                                     <option value="medico" {{ old('rol', 'medico') === 'medico' ? 'selected' : '' }}>Médico</option>
@@ -476,9 +479,26 @@
                                     <option value="CE" {{ old('tipo_documento') === 'CE' ? 'selected' : '' }}>Carnet de Extranjería</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-5">
                                 <label for="crear_numero_documento" class="form-label small fw-bold text-hrc-primario">Número Documento</label>
-                                <input type="text" id="crear_numero_documento" name="numero_documento" value="{{ old('numero_documento') }}" class="form-control input-mate" maxlength="20" required>
+                                <div class="input-group">
+                                    <input type="text"
+                                           id="crear_numero_documento"
+                                           name="numero_documento"
+                                           value="{{ old('numero_documento') }}"
+                                           class="form-control input-mate"
+                                           maxlength="8"
+                                           inputmode="numeric"
+                                           required>
+                                    <button type="button"
+                                            id="btn-consultar-reniec"
+                                            class="btn btn-outline-hrc-primario px-3">
+                                        <i class="bi bi-search me-1"></i>
+                                    </button>
+                                </div>
+                                <div id="estado-reniec-crear" class="texto-xs text-muted mt-1">
+                                    Ingrese 8 dígitos y consulte el padrón RENIEC.
+                                </div>
                             </div>
 
                             <div class="col-md-4">
@@ -585,35 +605,42 @@
                     </div>
                     <div class="modal-body px-4 py-3">
                         <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="editar_tipo_documento" class="form-label small fw-bold text-hrc-primario">Tipo Documento</label>
-                                <select id="editar_tipo_documento" name="tipo_documento" class="form-select input-mate" required>
+                            {{-- Campos de identidad sin atributo name: solo lectura visual; el backend ignora modificaciones --}}
+                            <div class="col-12">
+                                <div class="texto-xs text-muted">
+                                    <i class="bi bi-lock-fill me-1"></i>Datos de identidad RENIEC.
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="editar_tipo_documento" class="form-label small fw-bold text-muted">Tipo Documento</label>
+                                <select id="editar_tipo_documento" class="form-select input-mate" disabled>
                                     <option value="DNI">DNI</option>
                                     <option value="CE">Carnet de Extranjería</option>
                                 </select>
                             </div>
-                            <div class="col-md-6">
-                                <label for="editar_numero_documento" class="form-label small fw-bold text-hrc-primario">Número Documento</label>
-                                <input type="text" id="editar_numero_documento" name="numero_documento" class="form-control input-mate" maxlength="20" required>
+                            <div class="col-md-4">
+                                <label for="editar_numero_documento" class="form-label small fw-bold text-muted">Número Documento</label>
+                                <input type="text" id="editar_numero_documento" class="form-control input-mate" disabled>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editar_fecha_nacimiento" class="form-label small fw-bold text-muted">Fecha Nacimiento</label>
+                                <input type="date" id="editar_fecha_nacimiento" class="form-control input-mate" disabled>
                             </div>
 
                             <div class="col-md-4">
-                                <label for="editar_nombres" class="form-label small fw-bold text-hrc-primario">Nombres</label>
-                                <input type="text" id="editar_nombres" name="nombres" class="form-control input-mate" maxlength="100" required>
+                                <label for="editar_nombres" class="form-label small fw-bold text-muted">Nombres</label>
+                                <input type="text" id="editar_nombres" class="form-control input-mate" disabled>
                             </div>
                             <div class="col-md-4">
-                                <label for="editar_apellido_paterno" class="form-label small fw-bold text-hrc-primario">Apellido Paterno</label>
-                                <input type="text" id="editar_apellido_paterno" name="apellido_paterno" class="form-control input-mate" maxlength="100" required>
+                                <label for="editar_apellido_paterno" class="form-label small fw-bold text-muted">Apellido Paterno</label>
+                                <input type="text" id="editar_apellido_paterno" class="form-control input-mate" disabled>
                             </div>
                             <div class="col-md-4">
-                                <label for="editar_apellido_materno" class="form-label small fw-bold text-hrc-primario">Apellido Materno</label>
-                                <input type="text" id="editar_apellido_materno" name="apellido_materno" class="form-control input-mate" maxlength="100" required>
+                                <label for="editar_apellido_materno" class="form-label small fw-bold text-muted">Apellido Materno</label>
+                                <input type="text" id="editar_apellido_materno" class="form-control input-mate" disabled>
                             </div>
 
-                            <div class="col-md-4">
-                                <label for="editar_fecha_nacimiento" class="form-label small fw-bold text-hrc-primario">Fecha Nacimiento</label>
-                                <input type="date" id="editar_fecha_nacimiento" name="fecha_nacimiento" class="form-control input-mate" required>
-                            </div>
                             <div class="col-md-4">
                                 <label for="editar_telefono" class="form-label small fw-bold text-hrc-primario">Teléfono</label>
                                 <input type="text" id="editar_telefono" name="telefono" class="form-control input-mate" maxlength="15">
@@ -622,12 +649,7 @@
                                 <label for="editar_correo" class="form-label small fw-bold text-hrc-primario">Correo Institucional</label>
                                 <input type="email" id="editar_correo" name="correo" class="form-control input-mate" maxlength="255">
                             </div>
-
-                            <div class="col-md-7">
-                                <label for="editar_direccion" class="form-label small fw-bold text-hrc-primario">Dirección</label>
-                                <input type="text" id="editar_direccion" name="direccion" class="form-control input-mate" maxlength="255" required>
-                            </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <label for="editar_password" class="form-label small fw-bold text-hrc-primario">
                                     Nueva Contraseña <span class="fw-normal text-muted">(Opcional)</span>
                                 </label>
@@ -646,6 +668,11 @@
                                         <i class="bi bi-eye"></i>
                                     </button>
                                 </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="editar_direccion" class="form-label small fw-bold text-hrc-primario">Dirección</label>
+                                <input type="text" id="editar_direccion" name="direccion" class="form-control input-mate" maxlength="255" required>
                             </div>
                         </div>
 

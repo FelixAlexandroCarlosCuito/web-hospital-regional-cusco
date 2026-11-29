@@ -1034,6 +1034,46 @@ input[type="password"]::-ms-clear {
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
+/* Estado visual deshabilitado para bloques horarios ocupados, pasados o con cruce */
+.btn-horario-mate.no-disponible,
+.btn-horario-mate:disabled {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #9aa3ac;
+    box-shadow: none;
+    transform: none;
+}
+
+.btn-horario-mate.no-disponible:hover,
+.btn-horario-mate:disabled:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #9aa3ac;
+    transform: none;
+}
+
+.muestra-horario {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+}
+
+.muestra-disponible {
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+}
+
+.muestra-seleccionado {
+    background-color: #b34d3e;
+    border: 1px solid #b34d3e;
+}
+
+.muestra-no-disponible {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+}
+
 .btn-horario-mate:hover {
     background-color: var(--hrc-azul-suave);
     border-color: var(--hrc-azul-primario);
@@ -1547,6 +1587,79 @@ input[type="password"]::-ms-clear {
     border: 1px solid var(--hrc-borde-sutil);
 }
 
+
+/* Integración visual de Quill con el diseño editorial del panel administrativo */
+.editor-novedad-wrap .ql-toolbar.ql-snow {
+    border: 1px solid #d6dee6;
+    border-top-left-radius: 0.65rem;
+    border-top-right-radius: 0.65rem;
+    background-color: #f8f9fb;
+}
+
+.editor-novedad-wrap .ql-container.ql-snow {
+    border: 1px solid #d6dee6;
+    border-top: 0;
+    border-bottom-left-radius: 0.65rem;
+    border-bottom-right-radius: 0.65rem;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.editor-novedad-quill .ql-editor {
+    min-height: 190px;
+    max-height: 360px;
+    overflow-y: auto;
+    line-height: 1.6;
+}
+
+/* Tipografía editorial para contenido HTML sanitizado en el detalle público */
+.articulo-cuerpo-mate h2,
+.articulo-cuerpo-mate h3 {
+    color: #1b365d;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.articulo-cuerpo-mate h2 {
+    font-size: 1.35rem;
+}
+
+.articulo-cuerpo-mate h3 {
+    font-size: 1.15rem;
+}
+
+.articulo-cuerpo-mate p {
+    margin-bottom: 1rem;
+    line-height: 1.75;
+}
+
+.articulo-cuerpo-mate ul,
+.articulo-cuerpo-mate ol {
+    padding-left: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.articulo-cuerpo-mate li {
+    margin-bottom: 0.35rem;
+    line-height: 1.65;
+}
+
+.articulo-cuerpo-mate blockquote {
+    border-left: 3px solid #b34d3e;
+    background-color: #faf7f5;
+    padding: 0.75rem 1rem;
+    margin: 1.25rem 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: #3d4f60;
+    font-style: italic;
+}
+
+.articulo-cuerpo-mate a {
+    color: #b34d3e;
+    text-decoration: underline;
+}
 /* Reglas responsivas, puntero hover y accesibilidad de movimiento */
 @media (min-width: 768px) {
     .grilla-horarios-mate { grid-template-columns: repeat(5, 1fr); }

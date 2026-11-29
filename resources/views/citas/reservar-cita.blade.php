@@ -186,7 +186,20 @@
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="form-label fw-bold text-hrc-primario">Horarios Disponibles</label>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                            <label class="form-label fw-bold text-hrc-primario mb-0">Horarios de Atención</label>
+                                            <div class="leyenda-horarios-mate d-flex flex-wrap align-items-center gap-3 texto-xs text-muted">
+                                                <span class="d-inline-flex align-items-center gap-1">
+                                                    <span class="muestra-horario muestra-disponible"></span>Disponible
+                                                </span>
+                                                <span class="d-inline-flex align-items-center gap-1">
+                                                    <span class="muestra-horario muestra-seleccionado"></span>Seleccionado
+                                                </span>
+                                                <span class="d-inline-flex align-items-center gap-1">
+                                                    <span class="muestra-horario muestra-no-disponible"></span>No disponible
+                                                </span>
+                                            </div>
+                                        </div>
                                         <input type="hidden" id="hora_cita" name="hora" value="{{ old('hora') }}" required>
 
                                         <div id="contenedor-horarios" class="caja-horarios-mate p-3">

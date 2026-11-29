@@ -1,6 +1,6 @@
 /**
  * Controla el asistente de reserva en 3 pasos con descripción dinámica de especialidad
- * y consulta asíncrona de horarios disponibles sin selección manual de médico.
+ * y consulta asíncrona de bloques horarios mostrando turnos disponibles y no disponibles.
  */
 document.addEventListener('DOMContentLoaded', function () {
     const contenedorDatos = document.getElementById('datos-reserva-cita');
@@ -23,12 +23,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const fichaDetalle = document.getElementById('ficha-estado-detalle');
     const fichaNombre = document.getElementById('ficha-esp-nombre');
     const fichaDescripcion = document.getElementById('ficha-esp-descripcion');
+    const etiquetaPaso2 = document.getElementById('paso2-especialidad-nombre');
 
     const inputFecha = document.getElementById('fecha_cita');
     const inputHora = document.getElementById('hora_cita');
     const contenedorHorarios = document.getElementById('contenedor-horarios');
     const inputTelefono = document.getElementById('telefono');
     const inputSis = document.getElementById('referencia_sis');
+
+    const TEXTOS_MOTIVO = {
+        pasado: 'Horario transcurrido',
+        ocupado: 'Sin cupos disponibles',
+        cruce_paciente: 'Ya tienes otra cita en este horario',
+    };
 
     /**
      * Cambia la vista activa del stepper y sincroniza el indicador visual superior.
@@ -85,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /**
-     * Muestra en el panel lateral la descripción de la especialidad seleccionada.
+     * Sincroniza el panel lateral de descripción y la cabecera del Paso 2 con la especialidad elegida.
      */
     function actualizarFichaEspecialidad() {
         const idSeleccionado = parseInt(selectEspecialidad.value, 10);
@@ -94,11 +101,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!esp) {
             fichaInicial.classList.remove('d-none');
             fichaDetalle.classList.add('d-none');
+            if (etiquetaPaso2) etiquetaPaso2.textContent = '—';
             return;
         }
 
         fichaNombre.textContent = esp.nombre;
         fichaDescripcion.textContent = esp.descripcion;
+        if (etiquetaPaso2) etiquetaPaso2.textContent = esp.nombre;
         fichaInicial.classList.add('d-none');
         fichaDetalle.classList.remove('d-none');
     }
@@ -117,7 +126,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /**
-     * Consulta al backend los bloques con al menos un especialista libre para la especialidad y fecha.
+     * Consulta al backend todos los bloques horarios del día y renderiza los no disponibles
+     * en estado deshabilitado para mantener visibilidad completa de la jornada.
      */
     async function cargarHorariosDisponibles() {
         const especialidadId = selectEspecialidad.value;
@@ -165,27 +175,47 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             contenedorHorarios.innerHTML = '';
+
+            if (payload.mensaje) {
+                const aviso = document.createElement('div');
+                aviso.className = 'small text-danger fw-semibold mb-3';
+                aviso.textContent = payload.mensaje;
+                contenedorHorarios.appendChild(aviso);
+            }
+
             const grilla = document.createElement('div');
             grilla.className = 'grilla-horarios-mate';
 
-            horarios.forEach(function (hora24) {
+            horarios.forEach(function (item) {
+                const hora24 = item.hora;
+                const disponible = Boolean(item.disponible);
+                const textoHora = formatearHora12(hora24);
+
                 const boton = document.createElement('button');
                 boton.type = 'button';
                 boton.className = 'btn-horario-mate';
                 boton.dataset.hora = hora24;
-                boton.textContent = formatearHora12(hora24);
+                boton.textContent = textoHora;
 
-                if (horaPrevia === hora24) {
-                    boton.classList.add('seleccionado');
-                    inputHora.value = hora24;
+                if (!disponible) {
+                    const detalleMotivo = TEXTOS_MOTIVO[item.motivo] || 'No disponible';
+                    boton.disabled = true;
+                    boton.classList.add('no-disponible');
+                    boton.title = detalleMotivo;
+                    boton.setAttribute('aria-label', `${textoHora} - ${detalleMotivo}`);
+                } else {
+                    if (horaPrevia === hora24) {
+                        boton.classList.add('seleccionado');
+                        inputHora.value = hora24;
+                    }
+
+                    boton.addEventListener('click', function () {
+                        grilla.querySelectorAll('.btn-horario-mate').forEach((b) => b.classList.remove('seleccionado'));
+                        this.classList.add('seleccionado');
+                        inputHora.value = hora24;
+                        mostrarError('error-hora_cita', '');
+                    });
                 }
-
-                boton.addEventListener('click', function () {
-                    grilla.querySelectorAll('.btn-horario-mate').forEach((b) => b.classList.remove('seleccionado'));
-                    this.classList.add('seleccionado');
-                    inputHora.value = hora24;
-                    mostrarError('error-hora_cita', '');
-                });
 
                 grilla.appendChild(boton);
             });
@@ -277,22 +307,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Sincroniza estado inicial si la página viene preseleccionada o con old() tras un error de validación
-    function actualizarFichaEspecialidad() {
-        const idSeleccionado = parseInt(selectEspecialidad.value, 10);
-        const esp = catalogoEspecialidades.find((item) => item.id === idSeleccionado);
-        const etiquetaPaso2 = document.getElementById('paso2-especialidad-nombre');
-
-        if (!esp) {
-            fichaInicial.classList.remove('d-none');
-            fichaDetalle.classList.add('d-none');
-            if (etiquetaPaso2) etiquetaPaso2.textContent = '—';
-            return;
-        }
-
-        fichaNombre.textContent = esp.nombre;
-        fichaDescripcion.textContent = esp.descripcion;
-        if (etiquetaPaso2) etiquetaPaso2.textContent = esp.nombre;
-        fichaInicial.classList.add('d-none');
-        fichaDetalle.classList.remove('d-none');
+    actualizarFichaEspecialidad();
+    if (selectEspecialidad.value && inputFecha.value) {
+        cargarHorariosDisponibles();
     }
 });
