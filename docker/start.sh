@@ -25,4 +25,9 @@ if [ "${EJECUTAR_SEEDER:-false}" = "true" ]; then
     php artisan db:seed --force
 fi
 
+# Limpia cualquier MPM residual y fuerza exclusivamente mpm_prefork para evitar AH00534
+rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf
+ln -sf /etc/apache2/mods-available/mpm_prefork.load /etc/apache2/mods-enabled/mpm_prefork.load
+ln -sf /etc/apache2/mods-available/mpm_prefork.conf /etc/apache2/mods-enabled/mpm_prefork.conf
+
 exec apache2-foreground
