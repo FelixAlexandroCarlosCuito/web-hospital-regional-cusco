@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Error del Sistema - HRC</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-hospital.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('img/logo-hospital.webp') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
@@ -14,7 +14,7 @@
     <header class="header-hrc py-3">
         <div class="container">
             <a class="d-inline-flex align-items-center text-decoration-none" href="/">
-                <img src="{{ asset('img/logo-hospital.png') }}" alt="Logo Hospital Regional del Cusco" width="40" height="40" class="me-2">
+                <img src="{{ asset('img/logo-hospital.webp') }}" alt="Logo Hospital Regional del Cusco" width="40" height="40" class="me-2">
                 <div class="lh-1">
                     <span class="fw-bold fs-5 d-block text-hrc-primario">HRC</span>
                     <span class="text-muted marca-subtitulo">Hospital Regional del Cusco</span>

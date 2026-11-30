@@ -79,7 +79,7 @@
                         <div class="row align-items-center g-3">
                             <div class="col-md-8">
                                 <div class="d-flex align-items-center gap-3">
-                                    <img src="{{ asset('img/logo-hospital.png') }}"
+                                    <img src="{{ asset('img/logo-hospital.webp') }}"
                                          alt="Escudo Hospital Regional del Cusco"
                                          class="doc-logo flex-shrink-0">
                                     <div>

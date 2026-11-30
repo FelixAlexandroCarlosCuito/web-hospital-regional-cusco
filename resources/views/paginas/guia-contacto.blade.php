@@ -29,7 +29,7 @@
 
                 <div class="col-lg-5 revelar-scroll" data-delay="100">
                     <div class="cabecera-foto-guia shadow-sm">
-                        <img src="{{ asset('img/hospital-regional-foto.png') }}"
+                        <img src="{{ asset('img/hospital-regional-foto.webp') }}"
                              alt="{{ __('Orientación y admisión de pacientes en el Hospital Regional del Cusco') }}"
                              class="w-100 h-100 img-cover">
                     </div>

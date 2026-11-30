@@ -84,7 +84,7 @@
                     <header class="doc-membrete p-4">
                         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
                             <div class="d-flex align-items-center gap-3">
-                                <img src="{{ asset('img/logo-hospital.png') }}"
+                                <img src="{{ asset('img/logo-hospital.webp') }}"
                                      alt="Escudo Hospital Regional del Cusco"
                                      class="doc-logo flex-shrink-0">
                                 <div>

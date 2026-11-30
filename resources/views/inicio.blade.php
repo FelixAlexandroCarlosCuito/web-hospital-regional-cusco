@@ -39,7 +39,7 @@
                 <div class="col-lg-6">
                     <div class="hero-foto-contenedor position-relative ms-lg-auto revelar-scroll">
                         <div class="hero-foto-marco shadow">
-                            <img src="{{ asset('img/hospital-regional-foto.png') }}"
+                            <img src="{{ asset('img/hospital-regional-foto.webp') }}"
                                  alt="{{ __('Fachada del Hospital Regional del Cusco') }}"
                                  class="w-100 h-100 img-cover">
                         </div>

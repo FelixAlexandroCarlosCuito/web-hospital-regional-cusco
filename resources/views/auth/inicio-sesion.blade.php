@@ -5,7 +5,7 @@
 
 @section('contenido')
     <section class="auth-portada-completa flex-grow-1 d-flex align-items-center position-relative overflow-hidden py-4">
-        <img src="{{ asset('img/hospital-regional-foto.png') }}"
+        <img src="{{ asset('img/hospital-regional-foto.webp') }}"
              alt="{{ __('Hospital Regional del Cusco') }}"
              class="auth-fondo-foto">
         <div class="auth-fondo-velo" aria-hidden="true"></div>
@@ -17,7 +17,7 @@
 
                         <div class="p-4">
                             <div class="d-flex align-items-center gap-2 mb-3">
-                                <img src="{{ asset('img/logo-hospital.png') }}" alt="Logo HRC" width="28" height="28">
+                                <img src="{{ asset('img/logo-hospital.webp') }}" alt="Logo HRC" width="28" height="28">
                                 <span class="fw-bold text-hrc-primario small">{{ __('Hospital Regional del Cusco') }}</span>
                             </div>
 

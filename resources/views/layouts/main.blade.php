@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('titulo') - HRC</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-hospital.png') }}">
+    <link rel="icon" type="image/webp" href="{{ asset('img/logo-hospital.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@
         <nav class="navbar navbar-expand-lg navbar-light py-2 py-lg-3">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center me-lg-4" href="{{ route('inicio') }}">
-                    <img src="{{ asset('img/logo-hospital.png') }}" alt="Logo Hospital Regional del Cusco" width="42" height="42" class="me-2">
+                    <img src="{{ asset('img/logo-hospital.webp') }}" alt="Logo Hospital Regional del Cusco" width="42" height="42" class="me-2">
                     <div class="lh-1">
                         <span class="fw-bold fs-5 d-block text-hrc-primario">HRC</span>
                         <span class="d-none d-xl-block text-muted marca-subtitulo">{{ __('Hospital Regional del Cusco') }}</span>
@@ -201,7 +201,7 @@
             <div class="row g-4">
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center mb-3">
-                        <img src="{{ asset('img/logo-hospital.png') }}" alt="Logo HRC" width="38" height="38" class="me-2">
+                        <img src="{{ asset('img/logo-hospital.webp') }}" alt="Logo HRC" width="38" height="38" class="me-2">
                         <h5 class="fw-bold mb-0">{{ __('Hospital Regional del Cusco') }}</h5>
                     </div>
                     <p class="small texto-claro-mate mb-3">
