@@ -3,6 +3,8 @@
  * antes de enviar la solicitud de autenticación al servidor.
  */
 document.addEventListener('DOMContentLoaded', function () {
+    const __ = typeof window.__ === 'function' ? window.__ : (clave) => clave;
+
     const formularioLogin = document.getElementById('formulario-login');
     const inputDocumento = document.getElementById('documento');
     const inputPassword = document.getElementById('password');
@@ -43,15 +45,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Acepta DNI peruano (8 dígitos) o Carnet de Extranjería (9 caracteres alfanuméricos)
         if (!documento) {
-            mostrarError('documento', 'Ingrese su número de documento.');
+            mostrarError('documento', __('Ingrese su número de documento.'));
             esValido = false;
         } else if (!/^\d{8}$/.test(documento) && !/^[A-Za-z0-9]{9}$/.test(documento)) {
-            mostrarError('documento', 'Ingrese un DNI (8 dígitos) o CE (9 caracteres) válido.');
+            mostrarError('documento', __('Ingrese un DNI (8 dígitos) o CE (9 caracteres) válido.'));
             esValido = false;
         }
 
         if (!password) {
-            mostrarError('password', 'Ingrese su contraseña.');
+            mostrarError('password', __('Ingrese su contraseña.'));
             esValido = false;
         }
 
@@ -59,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (btnSubmit) {
             btnSubmit.disabled = true;
-            btnSubmit.textContent = 'Verificando...';
+            btnSubmit.textContent = __('Verificando...');
         }
 
         formularioLogin.submit();

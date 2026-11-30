@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('titulo', 'Mis Citas')
+@section('titulo', __('Mis Citas'))
 @section('clase_main', 'p-0')
 
 @section('contenido')
@@ -18,7 +18,7 @@
         $porcentajeCupo = min(100, (int) round(($totalActivas / $limiteCitas) * 100));
         $limiteAlcanzado = $totalActivas >= $limiteCitas;
 
-        // Abreviaturas en español independientes del locale del servidor
+        // Abreviaturas de mes independientes del locale del sistema operativo
         $mesesCortos = [
             1 => 'ENE', 2 => 'FEB', 3 => 'MAR', 4 => 'ABR',
             5 => 'MAY', 6 => 'JUN', 7 => 'JUL', 8 => 'AGO',
@@ -30,29 +30,29 @@
         <div class="container py-2">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <span class="sobretitulo-mate d-block mb-1">Portal del paciente</span>
+                    <span class="sobretitulo-mate d-block mb-1">{{ __('Portal del paciente') }}</span>
                     <h1 class="h3 fw-bold text-hrc-primario mb-1">
-                        Hola, {{ explode(' ', trim($usuario->nombres))[0] }}
+                        {{ __('Hola, :nombre', ['nombre' => explode(' ', trim($usuario->nombres))[0]]) }}
                     </h1>
                     <p class="text-muted small mb-0">
-                        Consulta tus citas programadas, descarga tus constancias o revisa tu historial reciente.
+                        {{ __('Consulta tus citas programadas, descarga tus constancias o revisa tu historial reciente.') }}
                     </p>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('guia.contacto') }}" class="btn btn-outline-hrc-primario rounded-pill px-4">
-                        Guía de Atención
+                        {{ __('Guía de Atención') }}
                     </a>
                     @if ($limiteAlcanzado)
                         <button type="button"
                                 class="btn btn-hrc-acento rounded-pill px-4"
                                 disabled
-                                title="Ya tienes el máximo de {{ $limiteCitas }} citas pendientes activas.">
-                            Límite de citas alcanzado
+                                title="{{ __('Ya tienes el máximo de :limite citas pendientes activas.', ['limite' => $limiteCitas]) }}">
+                            {{ __('Límite de citas alcanzado') }}
                         </button>
                     @else
                         <a href="{{ route('reservar_cita') }}" class="btn btn-hrc-acento rounded-pill px-4">
-                            <i class="bi bi-calendar-plus me-1"></i> Nueva Cita
+                            <i class="bi bi-calendar-plus me-1"></i> {{ __('Nueva Cita') }}
                         </a>
                     @endif
                 </div>
@@ -102,7 +102,7 @@
                             {{-- Indicador de cuota de citas pendientes simultáneas --}}
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center small mb-2">
-                                    <span class="fw-semibold text-hrc-primario">Cupo de citas activas</span>
+                                    <span class="fw-semibold text-hrc-primario">{{ __('Cupo de citas activas') }}</span>
                                     <span class="fw-bold {{ $limiteAlcanzado ? 'text-hrc-acento' : 'text-hrc-salvia' }}">
                                         {{ $totalActivas }} / {{ $limiteCitas }}
                                     </span>
@@ -111,7 +111,7 @@
                                     <div class="barra-cupo-relleno {{ $limiteAlcanzado ? 'al-limite' : '' }}" style="width: {{ $porcentajeCupo }}%;"></div>
                                 </div>
                                 <div class="texto-xs text-muted mt-2">
-                                    Máximo 1 cita pendiente por especialidad y hasta {{ $limiteCitas }} en simultáneo.
+                                    {{ __('Máximo 1 cita pendiente por especialidad y hasta :limite en simultáneo.', ['limite' => $limiteCitas]) }}
                                 </div>
                             </div>
 
@@ -124,7 +124,7 @@
                                             </div>
                                         </div>
                                         <div class="h4 fw-bold text-hrc-primario mb-0">{{ $totalActivas }}</div>
-                                        <div class="texto-xs text-muted">Próximas</div>
+                                        <div class="texto-xs text-muted">{{ __('Próximas') }}</div>
                                     </div>
                                 </div>
                                 <div class="col-6">
@@ -135,7 +135,7 @@
                                             </div>
                                         </div>
                                         <div class="h4 fw-bold text-hrc-primario mb-0">{{ $totalHistorial }}</div>
-                                        <div class="texto-xs text-muted">Historial</div>
+                                        <div class="texto-xs text-muted">{{ __('Historial') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -146,8 +146,10 @@
                                 <i class="bi bi-info-circle"></i>
                             </div>
                             <div class="texto-xs text-muted">
-                                <strong class="text-hrc-primario d-block mb-1 small">Política de cancelación</strong>
-                                Puedes cancelar una cita en línea hasta <strong>{{ \App\Models\Cita::HORAS_MINIMAS_CANCELACION }} horas antes</strong> de tu turno para liberar el cupo a otro paciente.
+                                <strong class="text-hrc-primario d-block mb-1 small">{{ __('Política de cancelación') }}</strong>
+                                {{ __('Puedes cancelar una cita en línea hasta') }}
+                                <strong>{{ __(':horas horas antes', ['horas' => \App\Models\Cita::HORAS_MINIMAS_CANCELACION]) }}</strong>
+                                {{ __('de tu turno para liberar el cupo a otro paciente.') }}
                             </div>
                         </div>
                     </div>
@@ -159,14 +161,14 @@
                     @if (session('success'))
                         <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
                             <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Cerrar') }}"></button>
                         </div>
                     @endif
 
                     @if (session('error'))
                         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
                             <i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Cerrar') }}"></button>
                         </div>
                     @endif
 
@@ -174,11 +176,11 @@
                     <div class="panel-card-elevada p-4 mb-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div>
-                                <h2 class="h6 fw-bold titulo-panel-acento mb-0">Mis Citas Próximas</h2>
-                                <span class="texto-xs text-muted">Turnos vigentes programados en consulta externa</span>
+                                <h2 class="h6 fw-bold titulo-panel-acento mb-0">{{ __('Mis Citas Próximas') }}</h2>
+                                <span class="texto-xs text-muted">{{ __('Turnos vigentes programados en consulta externa') }}</span>
                             </div>
                             <span class="pill-periodo-panel">
-                                {{ $totalActivas }} {{ $totalActivas === 1 ? 'activa' : 'activas' }}
+                                {{ $totalActivas }} {{ $totalActivas === 1 ? __('activa') : __('activas') }}
                             </span>
                         </div>
 
@@ -195,7 +197,7 @@
                                 <article class="kpi-bloque-interno p-3 p-sm-4" id="cita-{{ $cita->id }}">
                                     <div class="row align-items-center g-3">
 
-                                        {{-- Bloque calendario sin borde curvo superior --}}
+                                        {{-- Bloque calendario --}}
                                         <div class="col-sm-3">
                                             <div class="resumen-contador-mate text-center p-3">
                                                 <span class="d-block cita-mes-mate">{{ $mesCita }}</span>
@@ -208,27 +210,27 @@
                                         <div class="col-sm-9 col-md-6">
                                             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                                                 <span class="ticket-pill-estado badge-agenda-pendiente py-1 px-2 texto-xs">
-                                                    {{ $cita->estado }}
+                                                    {{ __($cita->estado) }}
                                                 </span>
                                                 @if ($cita->codigo_referencia_sis)
-                                                    <span class="badge-sis-mate">SIS - Referido</span>
+                                                    <span class="badge-sis-mate">{{ __('SIS - Referido') }}</span>
                                                 @else
-                                                    <span class="badge-particular-mate">Particular</span>
+                                                    <span class="badge-particular-mate">{{ __('Particular') }}</span>
                                                 @endif
                                             </div>
 
                                             <h3 class="h6 fw-bold text-hrc-primario mb-2">
-                                                {{ $cita->medico->especialidad->nombre }}
+                                                {{ __($cita->medico->especialidad->nombre) }}
                                             </h3>
 
                                             <div class="small text-muted d-flex flex-column gap-1">
                                                 <div>
                                                     <i class="bi bi-person-badge me-1 text-hrc-primario"></i>
-                                                    <strong>Médico:</strong> Dr. {{ $cita->medico->nombres }} {{ $cita->medico->apellidos }}
+                                                    <strong>{{ __('Médico') }}:</strong> Dr. {{ $cita->medico->nombres }} {{ $cita->medico->apellidos }}
                                                 </div>
                                                 <div>
                                                     <i class="bi bi-geo-alt me-1 text-hrc-acento"></i>
-                                                    <strong>Consultorio:</strong> {{ $cita->medico->consultorio }}
+                                                    <strong>{{ __('Consultorio') }}:</strong> {{ $cita->medico->consultorio }}
                                                 </div>
                                             </div>
                                         </div>
@@ -237,7 +239,7 @@
                                         <div class="col-md-3">
                                             <div class="d-grid gap-2">
                                                 <a href="{{ route('ticket', $cita->id) }}" class="btn btn-outline-hrc-primario btn-sm rounded-pill">
-                                                    <i class="bi bi-ticket-detailed me-1"></i> Ver Ticket
+                                                    <i class="bi bi-ticket-detailed me-1"></i> {{ __('Ver Ticket') }}
                                                 </a>
 
                                                 @if ($cita->puedeCancelarsePorPaciente())
@@ -246,20 +248,20 @@
                                                             data-bs-toggle="modal"
                                                             data-bs-target="#modalConfirmarCancelacion"
                                                             data-action="{{ route('citas.cancelar', $cita->id) }}"
-                                                            data-especialidad="{{ $cita->medico->especialidad->nombre }}"
+                                                            data-especialidad="{{ __($cita->medico->especialidad->nombre) }}"
                                                             data-fecha="{{ $fechaTexto }}"
                                                             data-hora="{{ $horaTexto }}">
-                                                        Cancelar cita
+                                                        {{ __('Cancelar cita') }}
                                                     </button>
                                                 @else
                                                     <button type="button"
                                                             class="btn btn-outline-secondary btn-sm rounded-pill"
                                                             disabled
-                                                            title="Las cancelaciones en línea solo se permiten con al menos {{ \App\Models\Cita::HORAS_MINIMAS_CANCELACION }} horas de anticipación.">
-                                                        Cancelación cerrada
+                                                            title="{{ __('Las cancelaciones en línea solo se permiten con al menos :horas horas de anticipación.', ['horas' => \App\Models\Cita::HORAS_MINIMAS_CANCELACION]) }}">
+                                                        {{ __('Cancelación cerrada') }}
                                                     </button>
                                                     <small class="text-muted text-center texto-xs">
-                                                        Menos de {{ \App\Models\Cita::HORAS_MINIMAS_CANCELACION }}h restantes
+                                                        {{ __('Menos de :horas h restantes', ['horas' => \App\Models\Cita::HORAS_MINIMAS_CANCELACION]) }}
                                                     </small>
                                                 @endif
                                             </div>
@@ -272,12 +274,12 @@
                                     <div class="icono-vacio-mate mx-auto mb-3">
                                         <i class="bi bi-calendar2-x"></i>
                                     </div>
-                                    <h3 class="h6 fw-bold text-hrc-primario mb-1">No tienes citas próximas programadas</h3>
+                                    <h3 class="h6 fw-bold text-hrc-primario mb-1">{{ __('No tienes citas próximas programadas') }}</h3>
                                     <p class="text-muted small mb-3">
-                                        Cuando necesites atención ambulatoria, puedes consultar las especialidades vigentes y agendar en línea.
+                                        {{ __('Cuando necesites atención ambulatoria, puedes consultar las especialidades vigentes y agendar en línea.') }}
                                     </p>
                                     <a href="{{ route('reservar_cita') }}" class="btn btn-hrc-acento btn-sm rounded-pill px-4">
-                                        Reservar mi primera cita
+                                        {{ __('Reservar mi primera cita') }}
                                     </a>
                                 </div>
                             @endforelse
@@ -288,11 +290,11 @@
                     <div class="panel-card-elevada overflow-hidden">
                         <div class="px-4 pt-4 pb-3 border-bottom d-flex justify-content-between align-items-center gap-2">
                             <div>
-                                <h2 class="h6 fw-bold titulo-panel-acento mb-0">Historial Médico Reciente</h2>
-                                <span class="texto-xs text-muted">Atenciones previas y reservas anuladas</span>
+                                <h2 class="h6 fw-bold titulo-panel-acento mb-0">{{ __('Historial Médico Reciente') }}</h2>
+                                <span class="texto-xs text-muted">{{ __('Atenciones previas y reservas anuladas') }}</span>
                             </div>
                             <span class="pill-periodo-panel">
-                                {{ $totalHistorial }} {{ $totalHistorial === 1 ? 'registro' : 'registros' }}
+                                {{ $totalHistorial }} {{ $totalHistorial === 1 ? __('registro') : __('registros') }}
                             </span>
                         </div>
 
@@ -300,11 +302,11 @@
                             <table class="table tabla-panel-suave align-middle mb-0 small">
                                 <thead>
                                     <tr>
-                                        <th class="ps-4">Fecha y Hora</th>
-                                        <th>Especialidad</th>
-                                        <th>Médico</th>
-                                        <th>Estado</th>
-                                        <th class="pe-4 text-end">Constancia</th>
+                                        <th class="ps-4">{{ __('Fecha y Hora') }}</th>
+                                        <th>{{ __('Especialidad') }}</th>
+                                        <th>{{ __('Médico') }}</th>
+                                        <th>{{ __('Estado') }}</th>
+                                        <th class="pe-4 text-end">{{ __('Constancia') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -326,26 +328,26 @@
                                                 </div>
                                             </td>
                                             <td class="fw-bold text-hrc-primario">
-                                                {{ $historial->medico->especialidad->nombre }}
+                                                {{ __($historial->medico->especialidad->nombre) }}
                                             </td>
                                             <td class="text-muted">
                                                 Dr. {{ $historial->medico->apellidos }}
                                             </td>
                                             <td>
                                                 <span class="ticket-pill-estado {{ $claseBadgeHistorial }} py-1 px-2 texto-xs">
-                                                    {{ $historial->estado }}
+                                                    {{ __($historial->estado) }}
                                                 </span>
                                             </td>
                                             <td class="pe-4 text-end text-nowrap">
                                                 <a href="{{ route('ticket', $historial->id) }}" class="btn btn-icono-panel btn-sm">
-                                                    <i class="bi bi-ticket-detailed me-1"></i>Ver
+                                                    <i class="bi bi-ticket-detailed me-1"></i>{{ __('Ver') }}
                                                 </a>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
                                             <td colspan="5" class="text-center py-5 text-muted">
-                                                Aún no hay registros en tu historial médico.
+                                                {{ __('Aún no hay registros en tu historial médico.') }}
                                             </td>
                                         </tr>
                                     @endforelse
@@ -373,13 +375,13 @@
                     @method('PATCH')
                     <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
                         <h5 class="modal-title fw-bold text-hrc-primario" id="modalCancelarTitulo">
-                            ¿Cancelar esta cita médica?
+                            {{ __('¿Cancelar esta cita médica?') }}
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Cerrar') }}"></button>
                     </div>
                     <div class="modal-body px-4 py-3">
                         <p class="small text-muted mb-3">
-                            Al confirmar, el turno quedará anulado de forma permanente y el cupo será liberado para otro paciente.
+                            {{ __('Al confirmar, el turno quedará anulado de forma permanente y el cupo será liberado para otro paciente.') }}
                         </p>
                         <div class="resumen-reserva-mate p-3 small">
                             <div class="fw-bold text-hrc-primario mb-1" id="modal-cancelar-especialidad">—</div>
@@ -392,10 +394,10 @@
                     </div>
                     <div class="modal-footer border-top-0 px-4 pb-4 pt-2">
                         <button type="button" class="btn btn-outline-hrc-primario rounded-pill px-4" data-bs-dismiss="modal">
-                            Mantener cita
+                            {{ __('Mantener cita') }}
                         </button>
                         <button type="submit" class="btn btn-hrc-acento rounded-pill px-4" id="btn-confirmar-cancelacion">
-                            Sí, cancelar cita
+                            {{ __('Sí, cancelar cita') }}
                         </button>
                     </div>
                 </form>

@@ -1,5 +1,6 @@
 /* Paleta institucional mate basada en el azul del HRC y tonos arquitectónicos de Cusco */
 :root {
+    --hrc-alto-cabecera: 120px;
     --hrc-azul-primario: #21325b;
     --hrc-azul-oscuro: #182647;
     --hrc-azul-suave: #e7ecf4;
@@ -49,7 +50,95 @@ input[type="password"]::-ms-clear {
     display: none;
 }
 
-/* Encabezado, menú de navegación, selector de usuario y pie institucional */
+/* Franja superior institucional, navegación, menú de usuario y pie */
+.topbar-hrc,
+.footer-hrc,
+.panel-dividido-azul,
+.auth-portada-completa {
+    background-color: var(--hrc-azul-primario);
+}
+
+.topbar-hrc {
+    color: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.topbar-info { white-space: nowrap; }
+
+.selector-idioma-hrc {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    gap: 2px;
+}
+
+.btn-idioma-hrc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-idioma-hrc:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.btn-idioma-hrc.activo,
+.btn-idioma-hrc.activo:hover {
+    background-color: #ffffff;
+    color: var(--hrc-azul-primario);
+}
+
+.icono-chakana-idioma {
+    flex-shrink: 0;
+    color: #f3c8b8;
+}
+
+.btn-idioma-hrc.activo .icono-chakana-idioma {
+    color: var(--hrc-terracota);
+}
+
+/* Variante clara del selector de idioma para la cabecera blanca en dispositivos móviles */
+.selector-idioma-claro {
+    background-color: var(--hrc-piedra-fondo);
+    border-color: var(--hrc-borde-sutil);
+}
+
+.selector-idioma-claro .btn-idioma-hrc {
+    color: var(--hrc-texto-secundario);
+}
+
+.selector-idioma-claro .btn-idioma-hrc:hover {
+    color: var(--hrc-azul-primario);
+    background-color: rgba(33, 50, 91, 0.06);
+}
+
+.selector-idioma-claro .btn-idioma-hrc.activo,
+.selector-idioma-claro .btn-idioma-hrc.activo:hover {
+    background-color: var(--hrc-azul-primario);
+    color: #ffffff;
+}
+
+.selector-idioma-claro .icono-chakana-idioma {
+    color: var(--hrc-terracota);
+}
+
+.selector-idioma-claro .btn-idioma-hrc.activo .icono-chakana-idioma {
+    color: #f3c8b8;
+}
+
 .header-hrc {
     background-color: #ffffff;
     border-bottom: 1px solid var(--hrc-borde-sutil);
@@ -57,14 +146,8 @@ input[type="password"]::-ms-clear {
     z-index: 1020;
 }
 
-.header-hrc.con-sombra {
-    box-shadow: 0 8px 24px rgba(33, 50, 91, 0.08);
-}
-
-.marca-subtitulo {
-    font-size: 0.7rem;
-    font-weight: 500;
-}
+.header-hrc.con-sombra { box-shadow: 0 8px 24px rgba(33, 50, 91, 0.08); }
+.marca-subtitulo { font-size: 0.7rem; font-weight: 500; }
 
 .nav-link-hrc {
     color: var(--hrc-texto-secundario) !important;
@@ -132,10 +215,6 @@ input[type="password"]::-ms-clear {
 .menu-usuario-dropdown .dropdown-item:focus-visible {
     outline: 2px solid var(--hrc-terracota);
     outline-offset: 2px;
-}
-
-.footer-hrc {
-    background-color: var(--hrc-azul-primario);
 }
 
 .enlace-footer {
@@ -217,66 +296,6 @@ input[type="password"]::-ms-clear {
     color: #ffffff;
 }
 
-/* Pares cromáticos compartidos por badges, iconos y estados */
-.metrica-icono-azul,
-.kpi-icono-azul,
-.icono-interactivo-azul,
-.icono-vacio-mate,
-.badge-categoria-mate,
-.badge-estado-atendido,
-.avatar-mini-panel {
-    background-color: var(--hrc-azul-suave);
-    color: var(--hrc-azul-primario);
-}
-
-.metrica-icono-terracota,
-.kpi-icono-terracota,
-.badge-destacada-mate,
-.badge-estado-cancelado,
-.badge-agenda-cancelado,
-.btn-cancelar-mate {
-    background-color: var(--hrc-terracota-suave);
-    color: var(--hrc-terracota);
-}
-
-.metrica-icono-salvia,
-.kpi-icono-salvia,
-.icono-interactivo-salvia,
-.etiqueta-medicos-mate,
-.badge-estado-pendiente,
-.badge-agenda-atendido,
-.badge-sis-mate,
-.paso-registro-chip.completado,
-.btn-activar-mate {
-    background-color: var(--hrc-salvia-suave);
-    color: var(--hrc-salvia);
-}
-
-.metrica-icono-ocre,
-.kpi-icono-ocre {
-    background-color: var(--hrc-ocre-suave);
-    color: var(--hrc-ocre);
-}
-
-.alerta-mate-aviso,
-.ticket-advertencia {
-    background-color: var(--hrc-ocre-suave);
-    color: #7c5616;
-}
-
-.badge-agenda-pendiente {
-    background-color: var(--hrc-ocre-suave);
-    color: #8a611a;
-}
-
-.etiqueta-sin-cupos-mate,
-.icono-interactivo-pausa,
-.badge-particular-mate,
-.paso-registro-chip {
-    background-color: var(--hrc-piedra-fondo);
-    color: var(--hrc-texto-secundario);
-}
-
 /* Superficies y contenedores compartidos */
 .tarjeta-mate,
 .card-especialidad {
@@ -309,10 +328,6 @@ input[type="password"]::-ms-clear {
     box-shadow: 0 8px 24px rgba(33, 50, 91, 0.06);
 }
 
-.franja-asignacion-mate {
-    border-left: 4px solid var(--hrc-azul-primario);
-}
-
 .caja-requisito-mate,
 .resumen-reserva-mate,
 .ficha-especialidad-reserva,
@@ -321,15 +336,16 @@ input[type="password"]::-ms-clear {
     border-radius: 1rem;
 }
 
-.ficha-especialidad-reserva,
-.ticket-franja-horario,
-.articulo-resumen-mate {
-    border-left: 4px solid var(--hrc-terracota);
-}
-
 .resumen-contador-mate {
     background-color: var(--hrc-piedra-fondo);
     border-radius: 0.9rem;
+}
+
+.articulo-resumen-mate {
+    background-color: var(--hrc-piedra-fondo);
+    border-radius: 0.75rem;
+    font-weight: 500;
+    line-height: 1.65;
 }
 
 /* Inputs unificados del portal y paneles */
@@ -346,8 +362,12 @@ input[type="password"]::-ms-clear {
     font-size: 1rem;
 }
 
-.input-panel-mate {
+.input-panel-mate,
+.input-fecha-panel {
     border: 1px solid #cbd5e1;
+}
+
+.input-panel-mate {
     border-radius: 0.7rem;
     font-size: 0.92rem;
     padding-top: 0.52rem;
@@ -356,7 +376,6 @@ input[type="password"]::-ms-clear {
 
 .input-fecha-panel {
     width: auto;
-    border: 1px solid #cbd5e1;
     border-radius: 0.65rem;
     font-size: 0.88rem;
 }
@@ -420,13 +439,14 @@ input[type="password"]::-ms-clear {
     border-radius: 1rem;
     padding: 0.9rem 1.25rem;
     box-shadow: 0 14px 30px rgba(33, 50, 91, 0.14);
-    animation: balanceoSuave 6s ease-in-out infinite;
+    animation: balanceoSuave 3.5s ease-in-out infinite;
 }
 
 .insignia-icono-terracota,
 .metrica-icono,
 .icono-interactivo,
 .icono-vacio-mate,
+.error-icono-grande,
 .kpi-icono-cuadro,
 .avatar-mini-panel {
     display: inline-flex;
@@ -457,8 +477,7 @@ input[type="password"]::-ms-clear {
     font-size: 1.2rem;
 }
 
-/* Inversión cromática e inclinación sincronizadas con la elevación de tarjetas interactivas */
-/* Inversión cromática e inclinación sincronizadas con la elevación de tarjetas interactivas */
+/* Base de icono interactivo declarada antes de los pares cromáticos para permitir sobrescritura sin duplicar reglas */
 .icono-interactivo {
     width: 56px;
     height: 56px;
@@ -469,21 +488,80 @@ input[type="password"]::-ms-clear {
     transition: background-color 0.38s ease, color 0.38s ease, transform 0.38s ease;
 }
 
-.icono-interactivo.icono-interactivo-azul {
+.icono-vacio-mate,
+.error-icono-grande {
+    width: 60px;
+    height: 60px;
+    border-radius: 1rem;
+    font-size: 1.6rem;
+}
+
+/* Pares cromáticos compartidos por badges, sellos, iconos y estados */
+.metrica-icono-azul,
+.kpi-icono-azul,
+.icono-interactivo-azul,
+.icono-vacio-mate,
+.badge-categoria-mate,
+.badge-estado-atendido,
+.avatar-mini-panel,
+.doc-sello-atendida,
+.verif-estado-atendida {
     background-color: var(--hrc-azul-suave);
     color: var(--hrc-azul-primario);
 }
 
-.icono-interactivo.icono-interactivo-salvia {
+.metrica-icono-terracota,
+.kpi-icono-terracota,
+.badge-destacada-mate,
+.badge-estado-cancelado,
+.badge-agenda-cancelado,
+.btn-cancelar-mate,
+.doc-sello-cancelada,
+.doc-banda-anulada,
+.verif-estado-anulada {
+    background-color: var(--hrc-terracota-suave);
+    color: var(--hrc-terracota);
+}
+
+.metrica-icono-salvia,
+.kpi-icono-salvia,
+.icono-interactivo-salvia,
+.etiqueta-medicos-mate,
+.badge-estado-pendiente,
+.badge-agenda-atendido,
+.badge-sis-mate,
+.paso-registro-chip.completado,
+.btn-activar-mate,
+.doc-sello-vigente,
+.verif-estado-vigente {
     background-color: var(--hrc-salvia-suave);
     color: var(--hrc-salvia);
 }
 
-.icono-interactivo.icono-interactivo-pausa {
+.metrica-icono-ocre,
+.kpi-icono-ocre {
+    background-color: var(--hrc-ocre-suave);
+    color: var(--hrc-ocre);
+}
+
+.alerta-mate-aviso,
+.ticket-advertencia,
+.verif-estado-vencida,
+.badge-agenda-pendiente,
+.doc-sello-vencida {
+    background-color: var(--hrc-ocre-suave);
+    color: #7c5616;
+}
+
+.etiqueta-sin-cupos-mate,
+.icono-interactivo-pausa,
+.badge-particular-mate,
+.paso-registro-chip {
     background-color: var(--hrc-piedra-fondo);
     color: var(--hrc-texto-secundario);
 }
 
+/* Inversión cromática e inclinación sincronizadas con la elevación de tarjetas interactivas */
 .tarjeta-interactiva:hover .icono-interactivo {
     background-color: var(--hrc-terracota);
     color: #ffffff;
@@ -501,12 +579,36 @@ input[type="password"]::-ms-clear {
 }
 
 .etiqueta-medicos-mate,
-.etiqueta-sin-cupos-mate {
+.etiqueta-sin-cupos-mate,
+.badge-categoria-mate,
+.badge-destacada-mate,
+.ticket-pill-estado {
     display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.28rem 0.75rem;
     border-radius: 999px;
+    font-weight: 600;
+}
+
+.etiqueta-medicos-mate,
+.etiqueta-sin-cupos-mate {
+    font-size: 0.78rem;
+    padding: 0.28rem 0.75rem;
+}
+
+.badge-categoria-mate {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.65rem;
+}
+
+.badge-destacada-mate {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+}
+
+.ticket-pill-estado {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.28rem 0.8rem;
 }
 
 .paso-etiqueta {
@@ -531,19 +633,11 @@ input[type="password"]::-ms-clear {
 .tarjeta-mate:hover .enlace-mate { color: var(--hrc-azul-primario); }
 .tarjeta-mate:hover .enlace-mate i { transform: translateX(4px); }
 
-.badge-categoria-mate {
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-}
-
 .bloque-dividido-mate {
     border-radius: 1.5rem;
     box-shadow: 0 18px 42px rgba(33, 50, 91, 0.11);
 }
 
-.panel-dividido-azul { background-color: var(--hrc-azul-primario); }
 .texto-claro-mate { color: rgba(255, 255, 255, 0.76); }
 .icono-panel-oscuro { color: #e4a39e; font-size: 1.1rem; }
 
@@ -558,13 +652,18 @@ input[type="password"]::-ms-clear {
 }
 
 /* Elementos decorativos sutiles y revelado controlado por IntersectionObserver */
-.adorno-puntos {
+.adorno-puntos,
+.adorno-cruz,
+.adorno-anillo {
     position: absolute;
+    pointer-events: none;
+}
+
+.adorno-puntos {
     width: 96px;
     height: 72px;
     background-image: radial-gradient(rgba(181, 82, 76, 0.26) 2.5px, transparent 2.5px);
     background-size: 18px 18px;
-    pointer-events: none;
     animation: derivaSuave 8s ease-in-out infinite;
 }
 
@@ -583,22 +682,18 @@ input[type="password"]::-ms-clear {
 }
 
 .adorno-cruz {
-    position: absolute;
     bottom: 8.5rem;
     left: -1.75rem;
     font-size: 1.4rem;
     color: rgba(53, 106, 102, 0.32);
-    pointer-events: none;
     animation: giroLento 14s linear infinite;
 }
 
 .adorno-anillo {
-    position: absolute;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     border: 4px solid rgba(181, 82, 76, 0.16);
-    pointer-events: none;
     animation: balanceoSuave 7s ease-in-out 1s infinite;
 }
 
@@ -617,7 +712,7 @@ input[type="password"]::-ms-clear {
 
 @keyframes balanceoSuave {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
+    50% { transform: translateY(-13px); }
 }
 
 @keyframes derivaSuave {
@@ -656,22 +751,8 @@ input[type="password"]::-ms-clear {
     box-shadow: 0 6px 16px rgba(181, 82, 76, 0.25);
 }
 
-.badge-destacada-mate {
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-}
-
 .novedad-destacada-wrap { min-height: 280px; overflow: hidden; }
-.articulo-portada-wrap { max-height: auto; overflow: hidden; }
-
-.icono-vacio-mate {
-    width: 60px;
-    height: 60px;
-    border-radius: 1rem;
-    font-size: 1.6rem;
-}
+.articulo-portada-wrap { overflow: hidden; }
 
 .enlace-volver-mate {
     color: var(--hrc-azul-primario);
@@ -683,17 +764,46 @@ input[type="password"]::-ms-clear {
     transform: translateX(-3px);
 }
 
-.articulo-resumen-mate {
-    background-color: var(--hrc-piedra-fondo);
-    border-radius: 0.75rem;
-    font-weight: 500;
-    line-height: 1.65;
-}
-
+/* Tipografía editorial para contenido HTML sanitizado en el detalle público */
 .articulo-cuerpo-mate {
     color: var(--hrc-texto-principal);
     font-size: 1rem;
     line-height: 1.85;
+}
+
+.articulo-cuerpo-mate h2,
+.articulo-cuerpo-mate h3 {
+    color: var(--hrc-azul-primario);
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.articulo-cuerpo-mate h2 { font-size: 1.35rem; }
+.articulo-cuerpo-mate h3 { font-size: 1.15rem; }
+.articulo-cuerpo-mate p { margin-bottom: 1rem; line-height: 1.75; }
+
+.articulo-cuerpo-mate ul,
+.articulo-cuerpo-mate ol {
+    padding-left: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.articulo-cuerpo-mate li { margin-bottom: 0.35rem; line-height: 1.65; }
+
+.articulo-cuerpo-mate blockquote {
+    border-left: 3px solid var(--hrc-terracota);
+    background-color: #faf7f5;
+    padding: 0.75rem 1rem;
+    margin: 1.25rem 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: #3d4f60;
+    font-style: italic;
+}
+
+.articulo-cuerpo-mate a {
+    color: var(--hrc-terracota);
+    text-decoration: underline;
 }
 
 .sidebar-pegajoso-hrc { position: sticky; top: 6rem; }
@@ -919,7 +1029,6 @@ input[type="password"]::-ms-clear {
     box-shadow: 0 6px 20px rgba(33, 50, 91, 0.05);
 }
 
-/* Cabecera visual para tarjetas de la cartera de especialidades */
 .esp-card-media {
     height: 185px;
     background-color: var(--hrc-pizarra-fondo);
@@ -934,9 +1043,7 @@ input[type="password"]::-ms-clear {
     transition: transform 0.45s ease;
 }
 
-.tarjeta-interactiva:hover .esp-card-img {
-    transform: scale(1.05);
-}
+.tarjeta-interactiva:hover .esp-card-img { transform: scale(1.05); }
 
 .tarjeta-especialidad-pausa .esp-card-img {
     filter: grayscale(45%);
@@ -956,7 +1063,7 @@ input[type="password"]::-ms-clear {
     box-shadow: 0 4px 12px rgba(33, 50, 91, 0.14);
 }
 
-/* Flujo de reserva de citas y constancia digital (ticket) */
+/* Flujo de reserva de citas */
 .barra-pasos li { transition: all 0.3s ease; }
 
 .barra-pasos .activo {
@@ -1034,6 +1141,19 @@ input[type="password"]::-ms-clear {
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
+.btn-horario-mate:not(:disabled):not(.no-disponible):hover {
+    background-color: var(--hrc-azul-suave);
+    border-color: var(--hrc-azul-primario);
+    transform: translateY(-1px);
+}
+
+.btn-horario-mate.seleccionado {
+    background-color: var(--hrc-terracota);
+    border-color: var(--hrc-terracota);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(181, 82, 76, 0.26);
+}
+
 /* Estado visual deshabilitado para bloques horarios ocupados, pasados o con cruce */
 .btn-horario-mate.no-disponible,
 .btn-horario-mate:disabled {
@@ -1041,14 +1161,6 @@ input[type="password"]::-ms-clear {
     border-color: #dee2e6;
     color: #9aa3ac;
     box-shadow: none;
-    transform: none;
-}
-
-.btn-horario-mate.no-disponible:hover,
-.btn-horario-mate:disabled:hover {
-    background-color: #e9ecef;
-    border-color: #dee2e6;
-    color: #9aa3ac;
     transform: none;
 }
 
@@ -1065,26 +1177,13 @@ input[type="password"]::-ms-clear {
 }
 
 .muestra-seleccionado {
-    background-color: #b34d3e;
-    border: 1px solid #b34d3e;
+    background-color: var(--hrc-terracota);
+    border: 1px solid var(--hrc-terracota);
 }
 
 .muestra-no-disponible {
     background-color: #e9ecef;
     border: 1px solid #ced4da;
-}
-
-.btn-horario-mate:hover {
-    background-color: var(--hrc-azul-suave);
-    border-color: var(--hrc-azul-primario);
-    transform: translateY(-1px);
-}
-
-.btn-horario-mate.seleccionado {
-    background-color: var(--hrc-terracota);
-    border-color: var(--hrc-terracota);
-    color: #ffffff;
-    box-shadow: 0 6px 14px rgba(181, 82, 76, 0.26);
 }
 
 /* Documento institucional de constancia de cita y verificación por QR */
@@ -1107,13 +1206,6 @@ input[type="password"]::-ms-clear {
     object-fit: contain;
 }
 
-.error-icono-grande {
-    width: 60px;
-    height: 60px;
-    border-radius: 1rem;
-    font-size: 1.65rem;
-}
-
 .doc-entidad-superior {
     font-size: 0.7rem;
     font-weight: 700;
@@ -1128,9 +1220,14 @@ input[type="password"]::-ms-clear {
     color: var(--hrc-terracota);
 }
 
+.doc-folio-caja,
+.doc-indicaciones,
+.doc-pie {
+    background-color: #f8fafc;
+}
+
 .doc-folio-caja {
     border: 1px solid #cbd5e1;
-    background-color: #f8fafc;
     border-radius: 0.25rem;
     padding: 0.55rem 0.85rem;
 }
@@ -1154,14 +1251,7 @@ input[type="password"]::-ms-clear {
     border: 1.5px solid currentColor;
 }
 
-.doc-sello-vigente { color: var(--hrc-salvia); background-color: var(--hrc-salvia-suave); }
-.doc-sello-atendida { color: var(--hrc-azul-primario); background-color: var(--hrc-azul-suave); }
-.doc-sello-cancelada { color: var(--hrc-terracota); background-color: var(--hrc-terracota-suave); }
-.doc-sello-vencida { color: #8a611a; background-color: var(--hrc-ocre-suave); }
-
 .doc-banda-anulada {
-    background-color: var(--hrc-terracota-suave);
-    color: var(--hrc-terracota);
     border-bottom: 1px solid rgba(181, 82, 76, 0.28);
 }
 
@@ -1188,8 +1278,13 @@ input[type="password"]::-ms-clear {
     background-color: #ffffff;
 }
 
-.doc-etiqueta {
+.doc-etiqueta,
+.doc-valor,
+.doc-valor-destacado {
     display: block;
+}
+
+.doc-etiqueta {
     font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -1199,38 +1294,27 @@ input[type="password"]::-ms-clear {
 }
 
 .doc-valor {
-    display: block;
     font-size: 0.9rem;
     color: var(--hrc-texto-principal);
 }
 
 .doc-valor-destacado {
-    display: block;
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 1.12rem;
     font-weight: 800;
     color: var(--hrc-azul-primario);
 }
 
-.doc-indicaciones {
-    border: 1px solid #d5dce6;
-    background-color: #f8fafc;
-    color: var(--hrc-texto-principal);
-    border-radius: 0.25rem;
-}
-
-.doc-lista-indicaciones li {
-    margin-bottom: 0.45rem;
-    line-height: 1.5;
-}
-
-.doc-lista-indicaciones li:last-child { margin-bottom: 0; }
-
+.doc-indicaciones,
 .doc-qr-panel {
     border: 1px solid #d5dce6;
-    background-color: #ffffff;
     border-radius: 0.25rem;
 }
+
+.doc-indicaciones { color: var(--hrc-texto-principal); }
+.doc-lista-indicaciones li { margin-bottom: 0.45rem; line-height: 1.5; }
+.doc-lista-indicaciones li:last-child { margin-bottom: 0; }
+.doc-qr-panel { background-color: #ffffff; }
 
 .doc-qr-caja {
     width: 118px;
@@ -1240,11 +1324,7 @@ input[type="password"]::-ms-clear {
     background-color: #ffffff;
 }
 
-.doc-qr-caja svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
+.doc-qr-caja svg { width: 100%; height: 100%; display: block; }
 
 .doc-qr-titulo {
     font-size: 0.72rem;
@@ -1262,28 +1342,14 @@ input[type="password"]::-ms-clear {
 
 .doc-pie {
     border-top: 1px solid #cbd5e1;
-    background-color: #f8fafc;
     font-size: 0.75rem;
     color: var(--hrc-texto-secundario);
 }
 
-.verif-estado-vigente { background-color: var(--hrc-salvia-suave); color: var(--hrc-salvia); }
-.verif-estado-atendida { background-color: var(--hrc-azul-suave); color: var(--hrc-azul-primario); }
-.verif-estado-anulada { background-color: var(--hrc-terracota-suave); color: var(--hrc-terracota); }
-.verif-estado-vencida { background-color: var(--hrc-ocre-suave); color: #7c5616; }
-
-.ticket-pill-estado {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.28rem 0.8rem;
-    border-radius: 999px;
-}
-
 /* Autenticación (inicio de sesión y registro en dos fases) */
 .auth-portada-completa {
-    min-height: 565px;
-    background-color: var(--hrc-azul-primario);
+    min-height: calc(100vh - var(--hrc-alto-cabecera));
+    min-height: calc(100svh - var(--hrc-alto-cabecera));
 }
 
 .auth-fondo-foto {
@@ -1292,9 +1358,8 @@ input[type="password"]::-ms-clear {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: right center;
+    object-position: 60% 28%;
 }
-
 .auth-fondo-velo {
     position: absolute;
     inset: 0;
@@ -1587,7 +1652,6 @@ input[type="password"]::-ms-clear {
     border: 1px solid var(--hrc-borde-sutil);
 }
 
-
 /* Integración visual de Quill con el diseño editorial del panel administrativo */
 .editor-novedad-wrap .ql-toolbar.ql-snow {
     border: 1px solid #d6dee6;
@@ -1613,59 +1677,15 @@ input[type="password"]::-ms-clear {
     line-height: 1.6;
 }
 
-/* Tipografía editorial para contenido HTML sanitizado en el detalle público */
-.articulo-cuerpo-mate h2,
-.articulo-cuerpo-mate h3 {
-    color: #1b365d;
-    font-weight: 700;
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.articulo-cuerpo-mate h2 {
-    font-size: 1.35rem;
-}
-
-.articulo-cuerpo-mate h3 {
-    font-size: 1.15rem;
-}
-
-.articulo-cuerpo-mate p {
-    margin-bottom: 1rem;
-    line-height: 1.75;
-}
-
-.articulo-cuerpo-mate ul,
-.articulo-cuerpo-mate ol {
-    padding-left: 1.4rem;
-    margin-bottom: 1rem;
-}
-
-.articulo-cuerpo-mate li {
-    margin-bottom: 0.35rem;
-    line-height: 1.65;
-}
-
-.articulo-cuerpo-mate blockquote {
-    border-left: 3px solid #b34d3e;
-    background-color: #faf7f5;
-    padding: 0.75rem 1rem;
-    margin: 1.25rem 0;
-    border-radius: 0 0.5rem 0.5rem 0;
-    color: #3d4f60;
-    font-style: italic;
-}
-
-.articulo-cuerpo-mate a {
-    color: #b34d3e;
-    text-decoration: underline;
-}
 /* Reglas responsivas, puntero hover y accesibilidad de movimiento */
 @media (min-width: 768px) {
     .grilla-horarios-mate { grid-template-columns: repeat(5, 1fr); }
 }
 
 @media (max-width: 991.98px) {
+    :root { --hrc-alto-cabecera: 68px; }
+
+    .auth-fondo-foto { object-position: center 25%; }
     .hero-foto-contenedor { margin-left: auto; margin-right: auto; }
     .insignia-foto-flotante { left: 0.75rem; bottom: 0.25rem; }
 
@@ -1747,23 +1767,19 @@ input[type="password"]::-ms-clear {
         flex: none !important;
     }
 
-    .contenedor-ticket {
-        margin: 0 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
+    .contenedor-ticket,
+    .contenedor-ticket > .row > div {
         width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
     }
 
+    .contenedor-ticket,
     .contenedor-ticket > .row {
         margin: 0 !important;
     }
 
-    .contenedor-ticket > .row > div {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 0 0 100% !important;
-        padding: 0 !important;
-    }
+    .contenedor-ticket > .row > div { flex: 0 0 100% !important; }
 
     .doc-constancia {
         box-shadow: none !important;
@@ -1776,11 +1792,19 @@ input[type="password"]::-ms-clear {
     }
 
     /* Restaura la grilla horizontal en A4 vertical donde el viewport de impresión es menor a 768px */
-    .doc-constancia .col-md-3 { flex: 0 0 auto !important; width: 25% !important; }
-    .doc-constancia .col-md-4 { flex: 0 0 auto !important; width: 33.333333% !important; }
-    .doc-constancia .col-md-5 { flex: 0 0 auto !important; width: 41.666667% !important; }
-    .doc-constancia .col-md-6 { flex: 0 0 auto !important; width: 50% !important; }
-    .doc-constancia .col-md-8 { flex: 0 0 auto !important; width: 66.666667% !important; }
+    .doc-constancia .col-md-3,
+    .doc-constancia .col-md-4,
+    .doc-constancia .col-md-5,
+    .doc-constancia .col-md-6,
+    .doc-constancia .col-md-8 {
+        flex: 0 0 auto !important;
+    }
+
+    .doc-constancia .col-md-3 { width: 25% !important; }
+    .doc-constancia .col-md-4 { width: 33.333333% !important; }
+    .doc-constancia .col-md-5 { width: 41.666667% !important; }
+    .doc-constancia .col-md-6 { width: 50% !important; }
+    .doc-constancia .col-md-8 { width: 66.666667% !important; }
     .doc-constancia .text-md-end { text-align: right !important; }
 
     .doc-membrete,
@@ -1806,11 +1830,7 @@ input[type="password"]::-ms-clear {
         filter: grayscale(100%);
     }
 
-    .doc-qr-caja {
-        width: 104px;
-        height: 104px;
-    }
-
+    .doc-qr-caja { width: 104px; height: 104px; }
     .doc-membrete { border-bottom: 2px solid #000000 !important; }
 
     .doc-pie {
@@ -1831,7 +1851,5 @@ input[type="password"]::-ms-clear {
         border-color: #000000 !important;
     }
 
-    .doc-constancia * {
-        color: #000000 !important;
-    }
+    .doc-constancia * { color: #000000 !important; }
 }

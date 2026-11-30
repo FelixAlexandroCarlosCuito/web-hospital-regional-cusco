@@ -22,21 +22,21 @@
             </div>
         @endif
 
-        <div class="relevante-fecha-badge" aria-label="Publicado el {{ $fechaItem->format('d/m/Y') }}">
+        <div class="relevante-fecha-badge" aria-label="{{ __('Publicado el :fecha', ['fecha' => $fechaItem->format('d/m/Y')]) }}">
             <span class="relevante-dia">{{ $diaItem }}</span>
             <span class="relevante-mes">{{ $mesItem }}</span>
         </div>
     </div>
 
     <div class="relevante-cuerpo">
-        <span class="relevante-categoria">{{ $novedad->categoria }}</span>
+        <span class="relevante-categoria">{{ __($novedad->categoria) }}</span>
 
         <h3 class="relevante-titulo h5 fw-bold text-hrc-primario mb-1">
             {{ $novedad->titulo }}
         </h3>
 
         <div class="relevante-subtitulo small fw-semibold mb-0">
-            Hospital Regional del Cusco
+            {{ __('Hospital Regional del Cusco') }}
         </div>
 
         <div class="relevante-desplegable">
@@ -45,7 +45,7 @@
                     {{ \Illuminate\Support\Str::limit($novedad->resumen, 150) }}
                 </p>
                 <span class="relevante-cta small fw-bold">
-                    Leer comunicado <i class="bi bi-arrow-right ms-1"></i>
+                    {{ __('Leer comunicado') }} <i class="bi bi-arrow-right ms-1"></i>
                 </span>
             </div>
         </div>
@@ -54,5 +54,5 @@
     {{-- Capa de enlace directa sobre el artículo para hacer clickeable toda la tarjeta, incluida la imagen y la fecha --}}
     <a href="{{ route('novedades.show', $novedad->slug) }}"
        class="enlace-cobertura-tarjeta"
-       aria-label="Leer comunicado: {{ $novedad->titulo }}"></a>
+       aria-label="{{ __('Leer comunicado: :titulo', ['titulo' => $novedad->titulo]) }}"></a>
 </article>

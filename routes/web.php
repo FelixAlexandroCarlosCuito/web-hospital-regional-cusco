@@ -48,6 +48,55 @@ Route::middleware('guest')->group(function () {
         ->name('api.reniec');
 });
 
+// Alterna el idioma de interfaz en sesión y retorna a la vista actual
+Route::get('/idioma/{locale}', function (string $locale) {
+    if (!in_array($locale, ['es', 'qu'], true)) {
+        abort(404);
+    }
+
+    session(['locale' => $locale]);
+
+    return back();
+})->name('idioma.cambiar');
+
+// Expone el diccionario activo y el helper global __() para reutilizar lang/*.json desde public/js
+Route::get('/i18n/{locale}.js', function (string $locale) {
+    if (!in_array($locale, ['es', 'qu'], true)) {
+        abort(404);
+    }
+
+    $traducciones = [];
+    $rutaArchivo = lang_path("{$locale}.json");
+    if ($locale !== 'es' && is_file($rutaArchivo)) {
+        $decodificado = json_decode((string) file_get_contents($rutaArchivo), true);
+        if (is_array($decodificado)) {
+            $traducciones = $decodificado;
+        }
+    }
+
+    $json = json_encode($traducciones, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+
+    $script = <<<JS
+(function (win) {
+    const diccionario = {$json};
+
+    win.__ = function (clave, reemplazos) {
+        let texto = Object.prototype.hasOwnProperty.call(diccionario, clave) ? diccionario[clave] : clave;
+        if (reemplazos && typeof reemplazos === 'object') {
+            Object.keys(reemplazos).forEach(function (k) {
+                texto = texto.replaceAll(':' + k, String(reemplazos[k]));
+            });
+        }
+        return texto;
+    };
+})(window);
+JS;
+
+    return response($script, 200)
+        ->header('Content-Type', 'application/javascript; charset=UTF-8')
+        ->header('Cache-Control', 'public, max-age=3600');
+})->name('i18n.js');
+
 // Rutas protegidas que requieren sesión activa
 Route::middleware(['auth', CheckUsuarioActivo::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

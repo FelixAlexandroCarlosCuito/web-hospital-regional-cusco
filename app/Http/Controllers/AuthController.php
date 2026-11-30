@@ -33,14 +33,14 @@ class AuthController extends Controller
             'correo' => 'nullable|email|max:255|unique:users,correo',
             'password' => 'required|string|min:6|max:100|confirmed',
         ], [
-            'numero_documento.required' => 'Debe ingresar su número de documento.',
-            'numero_documento.unique' => 'Ya existe una cuenta registrada con este número de documento. Intente iniciar sesión.',
-            'digito_verificador.size' => 'El dígito verificador debe tener exactamente 1 carácter.',
-            'fecha_emision.date' => 'Ingrese una fecha de emisión válida.',
-            'correo.email' => 'Ingrese un correo electrónico válido.',
-            'correo.unique' => 'Este correo electrónico ya está asociado a otra cuenta.',
-            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
+            'numero_documento.required' => __('Debe ingresar su número de documento.'),
+            'numero_documento.unique' => __('Ya existe una cuenta registrada con este número de documento. Intente iniciar sesión.'),
+            'digito_verificador.size' => __('El dígito verificador debe tener exactamente 1 carácter.'),
+            'fecha_emision.date' => __('Ingrese una fecha de emisión válida.'),
+            'correo.email' => __('Ingrese un correo electrónico válido.'),
+            'correo.unique' => __('Este correo electrónico ya está asociado a otra cuenta.'),
+            'password.min' => __('La contraseña debe tener al menos 6 caracteres.'),
+            'password.confirmed' => __('Las contraseñas no coinciden.'),
         ]);
 
         $numeroDocumento = trim($datos['numero_documento']);
@@ -55,7 +55,7 @@ class AuthController extends Controller
 
         if (!$ciudadano) {
             return back()->withErrors([
-                'numero_documento' => 'Los datos de validación no coinciden con los registros oficiales de RENIEC.',
+                'numero_documento' => __('Los datos de validación no coinciden con los registros oficiales de RENIEC.'),
             ])->withInput($request->except('password', 'password_confirmation'));
         }
 
@@ -88,6 +88,9 @@ class AuthController extends Controller
         $datos = $request->validate([
             'numero_documento' => 'required|string|max:20',
             'password' => 'required|string|max:100',
+        ], [
+            'numero_documento.required' => __('Ingrese su número de documento.'),
+            'password.required' => __('Ingrese su contraseña.'),
         ]);
 
         $credenciales = [
@@ -97,12 +100,10 @@ class AuthController extends Controller
 
         if (Auth::attempt($credenciales)) {
             if (!Auth::user()->activo) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                $this->cerrarSesionPreservandoIdioma($request);
 
                 return back()->withErrors([
-                    'numero_documento' => 'Esta cuenta se encuentra desactivada. Comuníquese con Administración.',
+                    'numero_documento' => __('Esta cuenta se encuentra desactivada. Comuníquese con Administración.'),
                 ]);
             }
 
@@ -117,15 +118,13 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'numero_documento' => 'Las credenciales proporcionadas no coinciden con nuestros registros.',
+            'numero_documento' => __('Las credenciales proporcionadas no coinciden con nuestros registros.'),
         ]);
     }
 
     public function logout(Request $request)
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $this->cerrarSesionPreservandoIdioma($request);
 
         return redirect()->route('login');
     }
@@ -150,7 +149,7 @@ class AuthController extends Controller
         if (!$ciudadano) {
             return response()->json([
                 'success' => false,
-                'message' => 'Los datos no coinciden con los registros oficiales de RENIEC.',
+                'message' => __('Los datos no coinciden con los registros oficiales de RENIEC.'),
             ], 404);
         }
 
@@ -158,7 +157,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => false,
                 'ya_registrado' => true,
-                'message' => 'Ya existe una cuenta registrada con este DNI. Por favor, inicia sesión.',
+                'message' => __('Ya existe una cuenta registrada con este DNI. Por favor, inicia sesión.'),
             ], 409);
         }
 
@@ -168,5 +167,21 @@ class AuthController extends Controller
             'apellido_paterno' => $ciudadano->apellido_paterno,
             'apellido_materno' => $ciudadano->apellido_materno,
         ]);
+    }
+
+    /**
+     * Invalida la sesión y rota el token CSRF conservando únicamente la preferencia de idioma.
+     */
+    private function cerrarSesionPreservandoIdioma(Request $request): void
+    {
+        $locale = $request->session()->get('locale');
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if (in_array($locale, ['es', 'qu'], true)) {
+            $request->session()->put('locale', $locale);
+        }
     }
 }

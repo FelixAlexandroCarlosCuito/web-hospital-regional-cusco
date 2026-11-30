@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Confía en las cabeceras X-Forwarded-* del proxy reverso para validar firmas HTTPS
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

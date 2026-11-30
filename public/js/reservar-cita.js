@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const contenedorDatos = document.getElementById('datos-reserva-cita');
     if (!contenedorDatos) return;
 
+    const __ = typeof window.__ === 'function' ? window.__ : (clave) => clave;
+
     const datos = JSON.parse(contenedorDatos.textContent);
     const catalogoEspecialidades = datos.especialidades || [];
     const paciente = datos.paciente || {};
@@ -32,9 +34,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const inputSis = document.getElementById('referencia_sis');
 
     const TEXTOS_MOTIVO = {
-        pasado: 'Horario transcurrido',
-        ocupado: 'Sin cupos disponibles',
-        cruce_paciente: 'Ya tienes otra cita en este horario',
+        pasado: __('Horario transcurrido'),
+        ocupado: __('Sin cupos disponibles'),
+        cruce_paciente: __('Ya tienes otra cita en este horario'),
     };
 
     /**
@@ -105,9 +107,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        fichaNombre.textContent = esp.nombre;
+        const nombreMostrado = __(esp.nombre);
+        fichaNombre.textContent = nombreMostrado;
         fichaDescripcion.textContent = esp.descripcion;
-        if (etiquetaPaso2) etiquetaPaso2.textContent = esp.nombre;
+        if (etiquetaPaso2) etiquetaPaso2.textContent = nombreMostrado;
         fichaInicial.classList.add('d-none');
         fichaDetalle.classList.remove('d-none');
     }
@@ -137,24 +140,24 @@ document.addEventListener('DOMContentLoaded', function () {
         mostrarError('error-hora_cita', '');
 
         if (!especialidadId || !fecha) {
-            mostrarMensajeHorarios('Selecciona primero una fecha hábil para ver los cupos disponibles.', false);
+            mostrarMensajeHorarios(__('Selecciona primero una fecha hábil para ver los cupos disponibles.'), false);
             return;
         }
 
         if (fecha < datos.hoy) {
-            mostrarError('error-fecha_cita', 'No puede seleccionar una fecha pasada.');
-            mostrarMensajeHorarios('Seleccione una fecha igual o posterior a hoy.', true);
+            mostrarError('error-fecha_cita', __('No puede seleccionar una fecha pasada.'));
+            mostrarMensajeHorarios(__('Seleccione una fecha igual o posterior a hoy.'), true);
             return;
         }
 
         if (esFinDeSemana(fecha)) {
-            mostrarError('error-fecha_cita', 'Los consultorios externos atienden de lunes a viernes.');
-            mostrarMensajeHorarios('Seleccione un día hábil (lunes a viernes) para ver horarios.', true);
+            mostrarError('error-fecha_cita', __('Los consultorios externos atienden de lunes a viernes.'));
+            mostrarMensajeHorarios(__('Seleccione un día hábil (lunes a viernes) para ver horarios.'), true);
             return;
         }
 
         const horaPrevia = inputHora.value;
-        mostrarMensajeHorarios('Consultando disponibilidad de turnos...', false);
+        mostrarMensajeHorarios(__('Consultando disponibilidad de turnos...'), false);
 
         try {
             const params = new URLSearchParams({ especialidad_id: especialidadId, fecha: fecha });
@@ -163,14 +166,17 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (!respuesta.ok) {
-                throw new Error('No se pudo consultar la disponibilidad.');
+                throw new Error(__('No se pudo consultar la disponibilidad.'));
             }
 
             const payload = await respuesta.json();
             const horarios = payload.horarios || [];
 
             if (!horarios.length) {
-                mostrarMensajeHorarios(payload.mensaje || 'No hay horarios disponibles para esta fecha.', true);
+                mostrarMensajeHorarios(
+                    payload.mensaje ? __(payload.mensaje) : __('No hay horarios disponibles para esta fecha.'),
+                    true
+                );
                 return;
             }
 
@@ -179,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (payload.mensaje) {
                 const aviso = document.createElement('div');
                 aviso.className = 'small text-danger fw-semibold mb-3';
-                aviso.textContent = payload.mensaje;
+                aviso.textContent = __(payload.mensaje);
                 contenedorHorarios.appendChild(aviso);
             }
 
@@ -198,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 boton.textContent = textoHora;
 
                 if (!disponible) {
-                    const detalleMotivo = TEXTOS_MOTIVO[item.motivo] || 'No disponible';
+                    const detalleMotivo = TEXTOS_MOTIVO[item.motivo] || __('No disponible');
                     boton.disabled = true;
                     boton.classList.add('no-disponible');
                     boton.title = detalleMotivo;
@@ -222,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             contenedorHorarios.appendChild(grilla);
         } catch (err) {
-            mostrarMensajeHorarios('Ocurrió un error al consultar los horarios. Intente nuevamente.', true);
+            mostrarMensajeHorarios(__('Ocurrió un error al consultar los horarios. Intente nuevamente.'), true);
         }
     }
 
@@ -241,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelector('.btn-siguiente-1')?.addEventListener('click', function () {
         if (!selectEspecialidad.value) {
-            mostrarError('error-especialidad', 'Debe seleccionar una especialidad para continuar.');
+            mostrarError('error-especialidad', __('Debe seleccionar una especialidad para continuar.'));
             selectEspecialidad.focus();
             return;
         }
@@ -262,17 +268,17 @@ document.addEventListener('DOMContentLoaded', function () {
         let valido = true;
 
         if (!inputFecha.value) {
-            mostrarError('error-fecha_cita', 'Seleccione una fecha para su cita.');
+            mostrarError('error-fecha_cita', __('Seleccione una fecha para su cita.'));
             valido = false;
         } else if (inputFecha.value < datos.hoy || esFinDeSemana(inputFecha.value)) {
-            mostrarError('error-fecha_cita', 'Seleccione una fecha hábil (lunes a viernes) desde hoy.');
+            mostrarError('error-fecha_cita', __('Seleccione una fecha hábil (lunes a viernes) desde hoy.'));
             valido = false;
         } else {
             mostrarError('error-fecha_cita', '');
         }
 
         if (!inputHora.value) {
-            mostrarError('error-hora_cita', 'Seleccione uno de los horarios disponibles.');
+            mostrarError('error-hora_cita', __('Seleccione uno de los horarios disponibles.'));
             valido = false;
         } else {
             mostrarError('error-hora_cita', '');
@@ -280,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const tel = inputTelefono.value.trim();
         if (!/^9\d{8}$/.test(tel)) {
-            mostrarError('error-telefono', 'Ingrese un celular válido de 9 dígitos que empiece con 9.');
+            mostrarError('error-telefono', __('Ingrese un celular válido de 9 dígitos que empiece con 9.'));
             valido = false;
         } else {
             mostrarError('error-telefono', '');
@@ -293,11 +299,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.getElementById('resumen-paciente').textContent = `${paciente.nombres} ${paciente.apellidos}`;
         document.getElementById('resumen-documento').textContent = paciente.documento;
-        document.getElementById('resumen-especialidad').textContent = espObj ? espObj.nombre : opcionEsp.textContent.trim();
+        document.getElementById('resumen-especialidad').textContent = espObj ? __(espObj.nombre) : opcionEsp.textContent.trim();
         document.getElementById('resumen-fecha').textContent = formatearFechaLocal(inputFecha.value);
         document.getElementById('resumen-hora').textContent = formatearHora12(inputHora.value);
         document.getElementById('resumen-telefono').textContent = tel;
-        document.getElementById('resumen-sis').textContent = inputSis.value.trim() || 'No aplica (Paciente regular)';
+        document.getElementById('resumen-sis').textContent = inputSis.value.trim() || __('No aplica (Paciente regular)');
 
         irAPaso(3);
     });
