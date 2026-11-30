@@ -15,7 +15,7 @@
         <div class="auth-fondo-velo" aria-hidden="true"></div>
 
         <div class="container position-relative">
-            <div class="row align-items-center justify-content-center g-4">
+            <div class="row align-items-center justify-content-center justify-content-lg-start g-4">
                 <div class="col-12 col-lg-7 col-xl-7">
                     <div class="tarjeta-registro-editorial bg-white">
 
