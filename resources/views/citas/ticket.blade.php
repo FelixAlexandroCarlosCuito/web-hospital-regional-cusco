@@ -200,7 +200,7 @@
                                         <div class="d-print-none">
                                             @if ($cita->estado === 'Cancelado')
                                                 <p class="mb-0">
-                                                    Kay constanciaqa cancelasqa citamantam, manam consultorioman yaykunapaqchu. Hampichikuyta munaspaqa portalpi musuq citata mañakuy.
+                                                    Kay constanciaqa cancelasqa citamantam, manam consultorioman haykunapaqchu. Hampichikuyta munaspaqa portalpi musuq citata mañakuy.
                                                 </p>
                                             @else
                                                 <ul class="doc-lista-indicaciones mb-0 ps-3">
@@ -222,7 +222,7 @@
                                                             Qusqu Suyu Hatun Hampina Wasiqa manam internetpichu nitaq bancokunapichu qullqita chaskin. <strong>Maki qullqita (efectivo)</strong> apamuy.
                                                         </li>
                                                         <li>
-                                                            <strong>Cajapi qusqanku boleta de ventata</strong> waqaychay; consultorioman yaykunapaqqa rikuchinaykipunim.
+                                                            <strong>Cajapi qusqanku boleta de ventata</strong> waqaychay; consultorioman haykunapaqqa rikuchinaykipunim.
                                                         </li>
                                                     @endif
                                                 </ul>
